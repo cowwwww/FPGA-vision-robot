@@ -1,0 +1,15 @@
+{
+ "results": [
+  262149,
+  16,
+  1342485248,
+  1277964992,
+  13248,
+  3385724619,
+  3385724619,
+  3385724619
+ ],
+ "crc": 21040,
+ "source": "dump.bin",
+ "decoded_by": "tools/framegrab_golden.py --decode"
+}

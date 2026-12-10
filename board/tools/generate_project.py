@@ -6,9 +6,12 @@ VENDOR=ROOT/'vendor/course_hwtest'
 OUT=ROOT/'board/quartus'
 vendor_sources=['camera/rtl/video_pll.sv','camera/rtl/clock_divider.sv',
  'camera/rtl/ov7670_config.sv','camera/rtl/i2c_master.sv',
- 'sonar/rtl/sonar_pll.sv','sonar/rtl/sonar_range.sv','ir/rtl/nec_decoder.sv']
-sources=sorted((ROOT/'rtl').rglob('*.sv'))+sorted((ROOT/'board/rtl').glob('*.sv'))+[VENDOR/p for p in vendor_sources]
-qsf=['# Physical V2 project; original V1 virtual-pin project is historical.',
+ 'sonar/rtl/sonar_pll.sv','sonar/rtl/sonar_range.sv','ir/rtl/nec_decoder.sv','hwtest/rtl/hex_digit.sv']
+# V6: course Frame Grab V2026.1 memory and probes (frame_snap_qvga.sv is in board/rtl).
+FRAMEGRAB=ROOT/'vendor/course_framegrab'
+framegrab_sources=['rtl/snapshot_ram.sv','rtl/snapshot_probes.sv']
+sources=sorted((ROOT/'rtl').rglob('*.sv'))+sorted((ROOT/'board/rtl').glob('*.sv'))+[VENDOR/p for p in vendor_sources]+[FRAMEGRAB/p for p in framegrab_sources]
+qsf=['# Robot adaptor on GPIO_1, using the teacher pin assignments.',
  'set_global_assignment -name FAMILY "Cyclone V"',
  'set_global_assignment -name DEVICE 5CSEMA5F31C6',
  'set_global_assignment -name TOP_LEVEL_ENTITY robot_board',

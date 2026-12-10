@@ -117,7 +117,7 @@ Quartus Prime Lite 18.1；器件 5CSEMA5F31C6；默认 W=320、H=240。
 只从明确标记的 A2 V9x 复用 reset_sync 和 cdc_mailbox，并适配了 Quartus 同步器属性。
 未复制 ShineSing 顶层、FFT、音频、静态图像 ROM 或游戏逻辑。
 
-保留 Pitch 的四人职责。共享集成和测试文件仍需组内确认负责人；540794940 的 VO
+保留 Pitch 的四人职责。共享集成和测试文件仍需组内确认负责人；Contributor B 的 VO
 贡献尚未有实际模块及测试，不能算满足 R8。所有新代码均需对应成员阅读、理解和审核。
 
 本轮实际修正的兼容性/约束问题与验证方式记录于 `AI_AND_DECISIONS.md`，供后续报告

@@ -1,16 +1,15 @@
-# Physical V2 project; original V1 virtual-pin project is historical.
+# Robot adaptor on GPIO_1, using the teacher pin assignments.
 set_global_assignment -name FAMILY "Cyclone V"
 set_global_assignment -name DEVICE 5CSEMA5F31C6
 set_global_assignment -name TOP_LEVEL_ENTITY robot_board
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name SDC_FILE robot_board.sdc
-set_global_assignment -name NUM_PARALLEL_PROCESSORS 2
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/camera/camera_byte_capture.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/common/unsigned_divider.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/motor/motion_control.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/motor/uart_tx.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/navigation/distance_guard.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/navigation/junction_memory.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/navigation/navigation_fsm.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/reuse/cdc_mailbox.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/reuse/reset_sync.sv
@@ -22,6 +21,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/top/robot_system.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/camera_motion.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/curve_fit.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/debug_overlay.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/hdiff.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/image_translation_sad.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/line_detector.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/motion_result.sv
@@ -29,14 +29,24 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/vga_scanout.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/vision/video_framebuffer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/camera_to_qvga.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/chassis_json_tx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/command_distance.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/course_uart_tx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/explorer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/frame_snap_qvga.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/marker_pixels.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/mission_vision.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/fork_path45.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/stop_latency_meter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/branch_arm_tracker.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../board/rtl/robot_board.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/camera/rtl/video_pll.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/camera/rtl/clock_divider.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/camera/rtl/ov7670_config.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/camera/rtl/i2c_master.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/sonar/rtl/sonar_pll.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/sonar/rtl/sonar_range.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/ir/rtl/nec_decoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_hwtest/hwtest/rtl/hex_digit.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_framegrab/rtl/snapshot_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../vendor/course_framegrab/rtl/snapshot_probes.sv
 set_location_assignment PIN_AF14 -to CLOCK_50
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to CLOCK_50
 set_location_assignment PIN_AB17 -to GPIO_1[0]
@@ -317,6 +327,8 @@ set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to GPIO_1[20]
 set_instance_assignment -name SLEW_RATE 0 -to GPIO_1[20]
 
 set_global_assignment -name LAST_QUARTUS_VERSION "18.1.0 Lite Edition"
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/image_distance_display.sv
+
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top

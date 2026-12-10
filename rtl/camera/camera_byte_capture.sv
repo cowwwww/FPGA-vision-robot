@@ -14,6 +14,7 @@ module camera_byte_capture #(
  input logic rgb_msb_first,y_first,
  output logic pixel_valid,sof,eof,frame_abort,
  output logic [7:0] gray,
+ output logic [15:0] rgb565,
  output logic [XW-1:0] x,
  output logic [YW-1:0] y
 );
@@ -23,7 +24,7 @@ module camera_byte_capture #(
  logic [7:0] first_byte,last_gray;
  logic [XW:0] line_pixels;
  logic [YW-1:0] line_y;
- logic [15:0] rgb;
+ logic [15:0] rgb,last_rgb;
  logic [7:0] r8,g8,b8,converted;
  logic [9:0] luminance;
  wire active_vsync=(VSYNC_ACTIVE_HIGH!=0) ? vsync : !vsync;
@@ -43,7 +44,7 @@ module camera_byte_capture #(
   pixel_valid<=0;sof<=0;eof<=0;frame_abort<=0;
   if(reset) begin
    prev_vsync<=0;prev_href<=0;accept_frame<=0;started<=0;phase<=0;pending_last<=0;
-   format_q<=0;msb_q<=1;y_first_q<=1;first_byte<=0;last_gray<=0;
+   format_q<=0;msb_q<=1;y_first_q<=1;first_byte<=0;last_gray<=0;last_rgb<=0;rgb565<=0;
    line_pixels<=0;line_y<=0;gray<=0;x<=0;y<=0;
   end else begin
    prev_vsync<=active_vsync;prev_href<=href;
@@ -64,9 +65,9 @@ module camera_byte_capture #(
       end else begin
        line_pixels<=line_pixels+1'b1;
        if(line_pixels==(XW+1)'(W-1) && line_y==YW'(H-1)) begin
-        pending_last<=1;last_gray<=converted;
+        pending_last<=1;last_gray<=converted;last_rgb<=rgb;
        end else begin
-        pixel_valid<=1;gray<=converted;x<=line_pixels[XW-1:0];y<=line_y;
+        pixel_valid<=1;gray<=converted;rgb565<=format_q==1 ? rgb:16'd0;x<=line_pixels[XW-1:0];y<=line_y;
         sof<=line_pixels==0 && line_y==0;
        end
       end
@@ -75,7 +76,7 @@ module camera_byte_capture #(
      if(line_pixels!=(XW+1)'(W) || phase) begin
       frame_abort<=1;accept_frame<=0;pending_last<=0;
      end else if(line_y==YW'(H-1)) begin
-      pixel_valid<=pending_last;eof<=pending_last;gray<=last_gray;
+      pixel_valid<=pending_last;eof<=pending_last;gray<=last_gray;rgb565<=format_q==1 ? last_rgb:16'd0;
       x<=XW'(W-1);y<=YW'(H-1);accept_frame<=0;pending_last<=0;
      end else begin line_y<=line_y+1'b1;line_pixels<=0;phase<=0;end
     end

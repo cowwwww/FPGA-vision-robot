@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="1020" viewBox="0 0 850 1020">
+<rect width="850" height="1020" fill="#f6f4ee"/>
+<text x="35" y="32" font-family="Arial" font-size="22">Sketch course: normalized geometry</text>
+<text x="35" y="54" font-family="Arial" font-size="13">Five junctions / assumed dimensions / turns on intended route at most 90 degrees</text>
+<polyline points="237.0,670.2 151.2,841.8 200.2,939.8 310.5,939.8 433.0,854.0 433.0,658.0" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="433.0,658.0 256.6,481.6" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="256.6,481.6 114.5,481.6" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="114.5,481.6 114.5,315.0" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="114.5,481.6 114.5,638.4" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="256.6,481.6 364.4,373.8 462.4,471.8 413.4,520.8" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="433.0,658.0 609.4,481.6" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="609.4,481.6 462.4,187.6" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="609.4,481.6 756.4,481.6 756.4,768.2 609.4,768.2 609.4,645.8" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="462.4,187.6 175.7,187.6" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="462.4,187.6 555.5,94.5 678.0,217.0 751.5,143.5" fill="none" stroke="#414b56" stroke-width="8" stroke-linejoin="round"/>
+<polyline points="237.0,670.2 151.2,841.8 200.2,939.8 310.5,939.8 433.0,854.0 433.0,658.0 256.6,481.6 364.4,373.8 462.4,471.8 413.4,520.8" fill="none" stroke="#5c8b8f" stroke-width="3"/>
+<circle cx="433.0" cy="658.0" r="7" fill="#fff" stroke="#152638" stroke-width="2"/><text x="445.0" y="663.0" font-family="Arial" font-size="17">J1</text>
+<circle cx="256.6" cy="481.59999999999997" r="7" fill="#fff" stroke="#152638" stroke-width="2"/><text x="268.6" y="486.59999999999997" font-family="Arial" font-size="17">J2</text>
+<circle cx="114.49999999999997" cy="481.59999999999997" r="7" fill="#fff" stroke="#152638" stroke-width="2"/><text x="126.49999999999997" y="486.59999999999997" font-family="Arial" font-size="17">J3</text>
+<circle cx="609.4" cy="481.59999999999997" r="7" fill="#fff" stroke="#152638" stroke-width="2"/><text x="621.4" y="486.59999999999997" font-family="Arial" font-size="17">J4</text>
+<circle cx="462.4" cy="187.6" r="7" fill="#fff" stroke="#152638" stroke-width="2"/><text x="474.4" y="192.6" font-family="Arial" font-size="17">J5</text>
+<circle cx="236.99999999999997" cy="670.2499999999999" r="9" fill="#226970" stroke="#343434"/><text x="250.99999999999997" y="675.2499999999999" font-family="Arial" font-size="14">START</text>
+<circle cx="413.4" cy="520.8" r="9" fill="#19993A" stroke="#343434"/><text x="427.4" y="525.8" font-family="Arial" font-size="14">GREEN: stop</text>
+<circle cx="433.0" cy="682.5" r="9" fill="#153DE0" stroke="#343434"/><text x="447.0" y="687.5" font-family="Arial" font-size="14">BLUE: left</text>
+<circle cx="273.9241161390704" cy="498.9241161390704" r="9" fill="#E02020" stroke="#343434"/><text x="287.9241161390704" y="503.9241161390704" font-family="Arial" font-size="14">RED: right</text>
+<text x="35" y="992" font-family="Arial" font-size="13">Correct instructions: J1 blue-left, J2 red-right, then stop at green. No automatic backtracking.</text>
+</svg>

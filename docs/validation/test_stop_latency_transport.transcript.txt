@@ -1,0 +1,14 @@
+# LATENCY trial=1 source=1 cycles=91173 milliseconds=1.823460
+# LATENCY trial=2 source=2 cycles=186684 milliseconds=3.733680
+# LATENCY trial=3 source=1 cycles=121584 milliseconds=2.431680
+# LATENCY trial=4 source=2 cycles=91173 milliseconds=1.823460
+# LATENCY trial=5 source=1 cycles=186684 milliseconds=3.733680
+# LATENCY trial=6 source=2 cycles=121584 milliseconds=2.431680
+# LATENCY trial=7 source=1 cycles=91173 milliseconds=1.823460
+# LATENCY trial=8 source=2 cycles=186684 milliseconds=3.733680
+# LATENCY trial=9 source=1 cycles=121584 milliseconds=2.431680
+# LATENCY trial=10 source=2 cycles=91173 milliseconds=1.823460
+# LATENCY trial=11 source=1 cycles=186684 milliseconds=3.733680
+# LATENCY trial=12 source=2 cycles=121584 milliseconds=2.431680
+# PASS real UART stop latency: 12 phases/sources, full zero packet decoded, latch and worst-case accounting
+# Errors: 0, Warnings: 0

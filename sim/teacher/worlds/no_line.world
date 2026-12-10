@@ -1,0 +1,6 @@
+# Assumed values: replace with measurements from your robot.
+robot x_m=0 y_m=0 heading_deg=0
+camera height_m=0.075 pitch_deg=45 hfov_deg=52 fwd_m=0.10
+floor colour=#B0B0B0 grid=0
+expect never_touch=*
+expect max_s=1.5 run_to_end=1

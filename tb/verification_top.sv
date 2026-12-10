@@ -30,11 +30,6 @@ module verification_top(
  input logic [17:0] div_n,div_d,
  output logic div_busy,div_done,div_zero,
  output logic [17:0] div_q,
- input logic j_present,j_request,
- input logic [7:0] j_key,
- input logic [2:0] j_available,
- output logic j_valid,j_revisited,
- output logic [1:0] j_choice,
  input logic d_sample,d_valid,
  input logic [15:0] d_mm,
  output logic d_blocked,d_fault,
@@ -62,13 +57,14 @@ module verification_top(
  output logic integrated_blank
 );
  robot_core #(.W(32),.H(16),.FRAME_TIMEOUT(30000),.DISTANCE_TIMEOUT(50000),.RECOVER_FRAMES(3)) core(
-  .clk,.cam_clk,.arst,.pixel_valid(use_capture ? cap_valid:pixel_valid),
+  .card_driving(1'b0),.hard_inhibited(),
+  .cam_edges(),.cam_rows(),.clk,.cam_clk,.arst,.pixel_valid(use_capture ? cap_valid:pixel_valid),
   .sof(use_capture ? cap_sof:sof),.eof(use_capture ? cap_eof:eof),.frame_abort(use_capture ? cap_abort:frame_abort),
   .gray(use_capture ? cap_gray:gray),.threshold,.dark_line,
   .x(use_capture ? cap_x:x),.y(use_capture ? cap_y:y),
   .stop_event,.release_event,.bypass,.sensor_required,.distance_sample,.distance_valid,.distance_mm,
   .motor_left,.motor_right,.inhibited,.stopped,.cdc_fault,.nav_state,.debug_feature_valid,.debug_frame_good,
-  .debug_row_valid,.debug_junction,.debug_centroids,.debug_counts,.debug_frame_id);
+  .debug_row_valid,.debug_junction,.debug_centroids,.debug_counts,.debug_frame_id,.snap_results());
  mock_motor_packet packet(.clk,.reset(arst),.inhibit(inhibited),.left(motor_left),.right(motor_right),.tx(mock_tx));
  motion_control unit_motor(.inhibit(unit_inhibit),.steering(unit_steering),.speed(unit_speed),.left(unit_left),.right(unit_right));
  curve_fit #(.W(32)) unit_curve(.centroids(unit_centroids),.basic_error(unit_basic),.advanced_error(unit_advanced),.heading(unit_heading),.curvature(unit_curvature));
@@ -76,14 +72,12 @@ module verification_top(
   .valid(unit_uart_valid),.data(unit_uart_data),.ready(unit_uart_ready),.tx(unit_uart_tx),.busy(unit_uart_busy));
  unsigned_divider unit_div(.clk,.reset(unit_reset),.start(div_start),.numerator(div_n),.denominator(div_d),
   .busy(div_busy),.done(div_done),.divide_by_zero(div_zero),.quotient(div_q));
- junction_memory #(.DEPTH(4)) unit_junction(.clk,.reset(unit_reset),.present(j_present),.request(j_request),
-  .key(j_key),.available(j_available),.decision_valid(j_valid),.revisited(j_revisited),.choice(j_choice));
  distance_guard #(.TIMEOUT_CYCLES(40)) unit_distance(.clk,.reset(unit_reset),.sample(d_sample),.valid(d_valid),
   .distance_mm(d_mm),.blocked(d_blocked),.fault(d_fault));
  safety_stop unit_safety(.clk,.reset(unit_reset),.stop_event,.release_event,.stopped(unit_stopped));
  camera_byte_capture #(.W(32),.H(16)) capture(.cam_clk,.reset(unit_reset),.href(cap_href),.vsync(cap_vsync),
   .data(cap_data),.pixel_format(cap_format),.rgb_msb_first(cap_msb),.y_first(cap_y_first),
-  .pixel_valid(cap_valid),.sof(cap_sof),.eof(cap_eof),.frame_abort(cap_abort),.gray(cap_gray),.x(cap_x),.y(cap_y));
+  .pixel_valid(cap_valid),.sof(cap_sof),.eof(cap_eof),.frame_abort(cap_abort),.gray(cap_gray),.x(cap_x),.y(cap_y),.rgb565());
  debug_overlay #(.W(32),.H(16)) overlay(.pixel_valid,.inhibited(unit_inhibit),.gray,.x,.y,
   .centroids(unit_centroids),.row_valid(3'b111),.red(overlay_red),.green(overlay_green),.blue(overlay_blue));
  video_framebuffer #(.W(32),.H(16)) framebuffer(.cam_clk,.cam_reset(unit_reset),.pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,
@@ -91,7 +85,7 @@ module verification_top(
   .read_gray(fb_gray),.read_valid(fb_valid),.display_valid(fb_display_valid),.frame_pending(fb_pending),
   .dropped_frames(fb_dropped),.displayed_frames(fb_displayed));
  camera_debug_display #(.W(32),.H(16),.H_FRONT(2),.H_SYNC(4),.H_BACK(2),.V_FRONT(1),.V_SYNC(2),.V_BACK(1)) video(
-  .cam_clk,.video_clk(clk),.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,
+  .line_edges('0),.line_rows('0),.cam_clk,.video_clk(clk),.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,
   .red(video_red),.green(video_green),.blue(video_blue),.hsync_n(video_hs),.vsync_n(video_vs),
   .blank_n(video_active),.display_valid(video_valid),.scan_x(video_x),.scan_y(video_y));
  robot_system #(.W(32),.H(16),.MOTION_N(4),.MOTION_R(1),.H_FRONT(2),.H_SYNC(4),.H_BACK(2),.V_FRONT(1),.V_SYNC(2),.V_BACK(1)) integrated(

@@ -1,8 +1,9 @@
 """Build and run the Verilator tests.
 
-Standard: python3 tools/run_tests.py (Verilator 5.050 and a C++ compiler on PATH).
+Standard: python3 tools/run_tests.py (Verilator and a C++ compiler on PATH).
+Accepted course versions: 5.050 (the brief) and 5.052 (the Ed workspace's Verilator).
+Any other version needs --allow-version-mismatch and is a development run only.
 Windows fallback: --native-root PATH --zig PATH --allow-version-mismatch.
-A different simulator version does not meet the exact-version requirement.
 The script does not install tools, change global settings or edit the source RTL.
 """
 import argparse
@@ -20,7 +21,40 @@ from test_replay import test as test_replay
 from test_motion_replay import test as test_motion_replay
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "build"
+def build_jobs():
+    """Parallel C++ compile jobs for Verilator --build.
+
+    MTRX_JOBS overrides. Otherwise at most 4, and one per ~1.5 GB of memory
+    available to this container (cgroup v2 or v1 limit, else MemAvailable):
+    each g++ of a Verilator model can need over 1 GB, and the Ed workspace
+    kills compilers that exceed its memory limit.
+    """
+    if os.environ.get("MTRX_JOBS"):
+        return max(1, int(os.environ["MTRX_JOBS"]))
+    jobs = min(os.cpu_count() or 1, 4)
+    free = None
+    for limit_file, usage_file in (("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.current"),
+                                   ("/sys/fs/cgroup/memory/memory.limit_in_bytes",
+                                    "/sys/fs/cgroup/memory/memory.usage_in_bytes")):
+        try:
+            limit = open(limit_file).read().strip()
+            if limit != "max" and int(limit) < 1 << 50:
+                free = int(limit) - int(open(usage_file).read())
+                break
+        except (OSError, ValueError):
+            pass
+    if free is None:
+        try:
+            with open("/proc/meminfo") as f:
+                free = next(int(l.split()[1]) * 1024 for l in f if l.startswith("MemAvailable:"))
+        except (OSError, StopIteration, ValueError):
+            pass
+    if free is not None:
+        jobs = min(jobs, max(1, free // (1536 << 20)))
+    return jobs
+
+# MTRX_BUILD_DIR moves all build output (run_all_tests.sh uses /tmp when this folder is short of space).
+BUILD = Path(os.environ.get("MTRX_BUILD_DIR") or ROOT / "build")
 START = time.monotonic()
 
 
@@ -36,6 +70,17 @@ def run(cmd, log, env=None, timeout=180, expected_failure=False):
         print(p.stdout[-14000:])
         raise RuntimeError(f"command failed ({p.returncode}): {cmd[0]}; {log}")
     return p
+
+
+
+def tidy(obj, keep):
+    """Free disk space: keep only the built simulator in a Verilator build folder
+    (the Ed workspace's disk is small; generated C++ and objects are not needed)."""
+    for f in Path(obj).iterdir():
+        if f.resolve() != Path(keep).resolve():
+            shutil.rmtree(f) if f.is_dir() else f.unlink()
+
+JOBS = build_jobs()
 
 
 def main():
@@ -62,14 +107,16 @@ def main():
     else:
         verilator = shutil.which("verilator")
         if not verilator:
-            raise RuntimeError("Verilator 5.050 not on PATH. See README for explicit local fallback.")
+            raise RuntimeError("Verilator not on PATH. See README for explicit local fallback.")
     version = run([verilator, "--version"], BUILD / "version.log", env).stdout.strip()
-    compliant_version = bool(re.search(r"Verilator\s+5\.050\b", version))
+    compliant_version = bool(re.search(r"Verilator\s+5\.05[02]\b", version))
     if not compliant_version and not a.allow_version_mismatch:
-        raise RuntimeError(f"Required Verilator 5.050, got {version!r}. Local fallback needs explicit --allow-version-mismatch.")
+        raise RuntimeError(f"Required Verilator 5.050 or the Ed workspace's 5.052, got {version!r}. "
+                           "Local fallback needs explicit --allow-version-mismatch.")
     print("Simulator:", version, flush=True)
+    print("Parallel compile jobs:", JOBS, flush=True)
     if not compliant_version:
-        print("LOCAL DEVELOPMENT RUN: does not certify R6 Verilator 5.050", flush=True)
+        print("LOCAL DEVELOPMENT RUN: not Verilator 5.050 or 5.052", flush=True)
     generate(BUILD / "vision_vectors.txt")
     test_replay(BUILD / "replay_selftest")
     test_motion_replay(BUILD / "motion_replay_selftest")
@@ -85,7 +132,7 @@ def main():
         command = [verilator, "--cc", "--assert", "--top-module", top,
                    "--Mdir", obj, "--prefix", prefix, *rtl, *(fixture if extras is None else extras)]
         if not a.native_root:
-            command += ["--exe", testbench, "--build", "-j", "2", "-CFLAGS", "-std=c++17"]
+            command += ["--exe", testbench, "--build", "-j", str(JOBS), "-CFLAGS", "-std=c++17"]
         run(command, BUILD / f"{label}_compile.log", env)
         if a.native_root:
             exe = obj / "robot_tests.exe"
@@ -96,6 +143,7 @@ def main():
                 BUILD/f"{label}_link.log", env)
         else:
             exe = obj / prefix
+        tidy(obj, exe)
         return exe
 
     # Check the default frame size separately from the smaller module tests.

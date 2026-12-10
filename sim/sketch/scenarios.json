@@ -1,0 +1,537 @@
+{
+  "full_correct": {
+    "world": "worlds/full_correct.world",
+    "max_s": 65,
+    "kind": "goal",
+    "expected": {
+      "choices": [
+        1,
+        4
+      ],
+      "goal": [
+        -0.08,
+        0.56
+      ],
+      "exit_segments": [
+        "J1_J2",
+        "green_route"
+      ]
+    }
+  },
+  "j1_blue": {
+    "world": "worlds/j1_blue.world",
+    "max_s": 7,
+    "kind": "exit",
+    "expected": {
+      "choice": 1,
+      "junction": "J1",
+      "exit_segment": "J1_J2"
+    }
+  },
+  "j1_red_wrong_route": {
+    "world": "worlds/j1_red_wrong_route.world",
+    "max_s": 7,
+    "kind": "exit",
+    "expected": {
+      "choice": 4,
+      "junction": "J1",
+      "exit_segment": "J1_J4",
+      "must_not_goal": true
+    }
+  },
+  "j1_yellow_ignored": {
+    "world": "worlds/j1_yellow_ignored.world",
+    "max_s": 5,
+    "kind": "wait",
+    "expected": {
+      "junction": "J1",
+      "ignored_colour": "yellow"
+    }
+  },
+  "j1_missing": {
+    "world": "worlds/j1_missing.world",
+    "max_s": 5,
+    "kind": "wait",
+    "expected": {
+      "junction": "J1"
+    }
+  },
+  "j1_mixed": {
+    "world": "worlds/j1_mixed.world",
+    "max_s": 5,
+    "kind": "wait",
+    "expected": {
+      "junction": "J1",
+      "mixed_colours": [
+        "blue",
+        "red"
+      ],
+      "unavailable_card": 5
+    }
+  },
+  "j1_yellow_then_blue": {
+    "world": "worlds/j1_yellow_then_blue.world",
+    "max_s": 10,
+    "kind": "replacement",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "replace_at_s": 4,
+      "exit_segment": "J1_J2"
+    }
+  },
+  "j1_missing_then_blue": {
+    "world": "worlds/j1_missing_then_blue.world",
+    "max_s": 10,
+    "kind": "replacement",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "replace_at_s": 4,
+      "exit_segment": "J1_J2"
+    }
+  },
+  "j2_red_to_green": {
+    "world": "worlds/j2_red_to_green.world",
+    "max_s": 20,
+    "kind": "goal",
+    "expected": {
+      "choices": [
+        4
+      ],
+      "goal": [
+        -0.08,
+        0.56
+      ],
+      "exit_segments": [
+        "green_route"
+      ]
+    }
+  },
+  "j3_blue_left": {
+    "world": "worlds/j3_blue_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J3",
+      "choice": 1,
+      "exit_segment": "J3_down"
+    }
+  },
+  "j3_red_right": {
+    "world": "worlds/j3_red_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J3",
+      "choice": 4,
+      "exit_segment": "J3_up"
+    }
+  },
+  "j3_yellow_ignored": {
+    "world": "worlds/j3_yellow_ignored.world",
+    "max_s": 5,
+    "kind": "wait",
+    "expected": {
+      "junction": "J3",
+      "ignored_colour": "yellow"
+    }
+  },
+  "green_priority": {
+    "world": "worlds/green_priority.world",
+    "max_s": 5,
+    "kind": "green_stop",
+    "expected": {
+      "junction": "J1"
+    }
+  },
+  "green_with_red_priority": {
+    "world": "worlds/green_with_red_priority.world",
+    "max_s": 5,
+    "kind": "green_stop",
+    "expected": {
+      "junction": "J1",
+      "with_red": true
+    }
+  },
+  "angle60_left": {
+    "world": "worlds/angle60_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 60,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190,
+      "strip_edges_before_junction_mm": [
+        140,
+        240
+      ]
+    },
+    "geometry": "worlds/angle60_geometry.json"
+  },
+  "close100_angle60_left": {
+    "world": "worlds/close100_angle60_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 60,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 100,
+      "strip_edges_before_junction_mm": [
+        50,
+        150
+      ]
+    },
+    "geometry": "worlds/angle60_geometry.json"
+  },
+  "angle60_right": {
+    "world": "worlds/angle60_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 60,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190,
+      "strip_edges_before_junction_mm": [
+        140,
+        240
+      ]
+    },
+    "geometry": "worlds/angle60_geometry.json"
+  },
+  "close100_angle60_right": {
+    "world": "worlds/close100_angle60_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 60,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 100,
+      "strip_edges_before_junction_mm": [
+        50,
+        150
+      ]
+    },
+    "geometry": "worlds/angle60_geometry.json"
+  },
+  "angle75_left": {
+    "world": "worlds/angle75_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 75,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190,
+      "strip_edges_before_junction_mm": [
+        140,
+        240
+      ]
+    },
+    "geometry": "worlds/angle75_geometry.json"
+  },
+  "close100_angle75_left": {
+    "world": "worlds/close100_angle75_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 75,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 100,
+      "strip_edges_before_junction_mm": [
+        50,
+        150
+      ]
+    },
+    "geometry": "worlds/angle75_geometry.json"
+  },
+  "angle75_right": {
+    "world": "worlds/angle75_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 75,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190,
+      "strip_edges_before_junction_mm": [
+        140,
+        240
+      ]
+    },
+    "geometry": "worlds/angle75_geometry.json"
+  },
+  "close100_angle75_right": {
+    "world": "worlds/close100_angle75_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 75,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 100,
+      "strip_edges_before_junction_mm": [
+        50,
+        150
+      ]
+    },
+    "geometry": "worlds/angle75_geometry.json"
+  },
+  "angle90_left": {
+    "world": "worlds/angle90_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190,
+      "strip_edges_before_junction_mm": [
+        140,
+        240
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close75_left": {
+    "world": "worlds/close75_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 75,
+      "strip_edges_before_junction_mm": [
+        25,
+        125
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close100_left": {
+    "world": "worlds/close100_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 100,
+      "strip_edges_before_junction_mm": [
+        50,
+        150
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close125_left": {
+    "world": "worlds/close125_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 125,
+      "strip_edges_before_junction_mm": [
+        75,
+        175
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close150_left": {
+    "world": "worlds/close150_left.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "left",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 150,
+      "strip_edges_before_junction_mm": [
+        100,
+        200
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "angle90_right": {
+    "world": "worlds/angle90_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190,
+      "strip_edges_before_junction_mm": [
+        140,
+        240
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close75_right": {
+    "world": "worlds/close75_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 75,
+      "strip_edges_before_junction_mm": [
+        25,
+        125
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close100_right": {
+    "world": "worlds/close100_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 100,
+      "strip_edges_before_junction_mm": [
+        50,
+        150
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close125_right": {
+    "world": "worlds/close125_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 125,
+      "strip_edges_before_junction_mm": [
+        75,
+        175
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "close150_right": {
+    "world": "worlds/close150_right.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 4,
+      "exit_segment": "right",
+      "turn_angle_deg": 90,
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 150,
+      "strip_edges_before_junction_mm": [
+        100,
+        200
+      ]
+    },
+    "geometry": "worlds/angle90_geometry.json"
+  },
+  "strip50_at190": {
+    "world": "worlds/strip50_at190.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "J1_J2",
+      "strip_length_mm": 50,
+      "strip_centre_before_junction_mm": 190
+    }
+  },
+  "strip100_at190": {
+    "world": "worlds/strip100_at190.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "J1_J2",
+      "strip_length_mm": 100,
+      "strip_centre_before_junction_mm": 190
+    }
+  },
+  "strip150_at190": {
+    "world": "worlds/strip150_at190.world",
+    "max_s": 8,
+    "kind": "exit",
+    "expected": {
+      "junction": "J1",
+      "choice": 1,
+      "exit_segment": "J1_J2",
+      "strip_length_mm": 150,
+      "strip_centre_before_junction_mm": 190
+    }
+  },
+  "ordinary53_left": {
+    "world": "worlds/ordinary53_left.world",
+    "max_s": 8,
+    "kind": "ordinary",
+    "expected": {
+      "exit_segment": "exit",
+      "turn_angle_deg": 53.130102
+    },
+    "geometry": "worlds/ordinary53_left_geometry.json"
+  },
+  "ordinary90_right": {
+    "world": "worlds/ordinary90_right.world",
+    "max_s": 8,
+    "kind": "ordinary",
+    "expected": {
+      "exit_segment": "exit",
+      "turn_angle_deg": 90
+    },
+    "geometry": "worlds/ordinary90_right_geometry.json"
+  }
+}

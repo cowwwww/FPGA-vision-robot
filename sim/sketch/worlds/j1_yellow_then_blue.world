@@ -1,0 +1,8 @@
+include base.world
+robot x_m=-0.00000 y_m=-0.45000 heading_deg=90.000000
+patch name=ignored_yellow_J1 x_m=-0.00000 y_m=-0.10000 heading_deg=90.000000 length_mm=100 width_mm=24 colour=#F2D820
+patch name=corrected_blue_J1 x_m=0.00000 y_m=0.03000 heading_deg=90.000000 length_mm=100 width_mm=24 colour=#153DE0
+event name=remove_ignored at_s=4 hide=ignored_yellow_J1
+event name=show_correct at_s=4 show=corrected_blue_J1
+expect never_touch=*
+expect max_s=10 run_to_end=1

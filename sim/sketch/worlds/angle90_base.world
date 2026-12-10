@@ -1,0 +1,6 @@
+# Normalized interpretation of reference.jpg; dimensions are explicit assumptions.
+camera height_m=0.075 pitch_deg=45 hfov_deg=52 fwd_m=0.10
+floor colour=#505050 grid=0
+line name=approach points_m=0.00000,-0.75000;0.00000,0.00000 width_mm=24 colour=#FFFFFF
+line name=left points_m=0.00000,0.00000;-1.50000,0.00000 width_mm=24 colour=#FFFFFF
+line name=right points_m=0.00000,0.00000;1.50000,0.00000 width_mm=24 colour=#FFFFFF

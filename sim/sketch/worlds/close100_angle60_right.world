@@ -1,0 +1,5 @@
+include angle60_base.world
+robot x_m=0.00000 y_m=-0.55000 heading_deg=90.000000
+patch name=instruction x_m=0.00000 y_m=-0.10000 heading_deg=90.000000 length_mm=100 width_mm=24 colour=#E02020
+expect never_touch=*
+expect max_s=8 run_to_end=1

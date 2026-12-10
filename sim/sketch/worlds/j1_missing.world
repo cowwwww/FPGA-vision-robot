@@ -1,0 +1,4 @@
+include base.world
+robot x_m=-0.00000 y_m=-0.45000 heading_deg=90.000000
+expect never_touch=*
+expect max_s=5 run_to_end=1

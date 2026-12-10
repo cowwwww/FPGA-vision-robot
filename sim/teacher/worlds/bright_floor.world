@@ -1,0 +1,3 @@
+# The same line on a brighter grey floor.
+include straight.world
+set floor colour=#DCDCDC

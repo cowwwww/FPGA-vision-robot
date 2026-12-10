@@ -1,0 +1,8 @@
+# Assumed values: replace with measurements from your robot.
+robot x_m=0 y_m=0 heading_deg=0
+camera height_m=0.20 pitch_deg=35 hfov_deg=52 fwd_m=0.10
+floor colour=#B0B0B0 grid=0
+line name=track points_m=-0.3,0;3,0 width_mm=40 colour=#FFFFFF
+box name=block x_m=0.42 y_m=0 length_mm=160 width_mm=180 height_mm=200 colour=blue
+expect never_touch=*
+expect max_s=2 run_to_end=1

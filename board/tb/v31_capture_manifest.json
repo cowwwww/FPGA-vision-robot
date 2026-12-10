@@ -1,0 +1,72 @@
+{
+  "v31_red_floor.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\v30_priority_flash\\red_actual_20261105_040435685\\frame.hex",
+    "sha256": "4bc0d46fd538ece1951ee9024ebd5ccc6c19da51747e8af34bd54417c0ca2202",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  },
+  "v31_green_floor.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\v30_priority_flash\\green_actual_20261105_035818737\\frame.hex",
+    "sha256": "d6902318b603fc3a1a8b1af5c0e0c2f1acd56d94d836d312b54038081a0b163c",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  },
+  "v31_blue_floor.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\v30_priority_flash\\user_photo_20261105_034356032\\frame.hex",
+    "sha256": "abbf6fceddb967905a74c935d96f1ffc09b1a7c05e99ed7e5c83fb44759190b4",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  },
+  "v31_yellow_awb.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\MTRX3700_Group13_v26\\validation_v26\\yellow_capture\\frame.hex",
+    "sha256": "494be0575082346a693671df226c6fb9a9bdae507531f5c999019d8fb964d833",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  },
+  "v31_yellow_calibrated.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\MTRX3700_Group13_v26\\validation_v26\\yellow_final\\frame.hex",
+    "sha256": "836d5198b879c16f3392a94b134be653e7508a2b19d3b8fc1647e4ae21ef2088",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  },
+  "v31_blue_calibrated.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\MTRX3700_Group13_v26\\validation_v26\\blue_final\\frame.hex",
+    "sha256": "0dae29965279e6b2e3a98f0ddf260f3d5ae17e2d01b8817ca75c1b94a6ca9dfb",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  },
+  "v31_white_tape_v30.hex": {
+    "source": "E:\\USYD\\USYD_2-2\\MTRX3700\\ASSIGNMENT2\\WORK\\build\\v30_priority_flash\\colour_20261105_034013462\\frame.hex",
+    "sha256": "24a19f56548a4237a3bb2d97acb42b4335cdc4570327a06b6ac44a71491c1889",
+    "dimensions": [
+      160,
+      120
+    ],
+    "format": "RGB565",
+    "actual_capture": true
+  }
+}

@@ -1,0 +1,3 @@
+// robot_world.sv replaces this picture before the first pixel of every frame. The camera model only
+// needs SCENE_FILE to be set to read its picture from scene_mem, which is where the world draws.
+000000

@@ -27,10 +27,11 @@ module robot_camera_system #(
  reset_sync camera_reset_release(.clk(cam_clk),.arst,.reset(camera_reset));
  camera_byte_capture #(.W(W),.H(H),.VSYNC_ACTIVE_HIGH(VSYNC_ACTIVE_HIGH)) capture(
   .cam_clk,.reset(camera_reset),.href,.vsync,.data(camera_data),.pixel_format,.rgb_msb_first,.y_first,
-  .pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y);
+  .pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,.rgb565());
  robot_core #(.W(W),.H(H)) core(
-  .clk,.cam_clk,.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.threshold,.dark_line,.x,.y,
+  .card_driving(1'b0),.hard_inhibited(),
+  .cam_edges(),.cam_rows(),.clk,.cam_clk,.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.threshold,.dark_line,.x,.y,
   .stop_event,.release_event,.bypass,.sensor_required,.distance_sample,.distance_valid,.distance_mm,
   .motor_left,.motor_right,.inhibited,.stopped,.cdc_fault,.nav_state,.debug_feature_valid,
-  .debug_frame_good,.debug_row_valid,.debug_junction,.debug_centroids,.debug_counts,.debug_frame_id);
+  .debug_frame_good,.debug_row_valid,.debug_junction,.debug_centroids,.debug_counts,.debug_frame_id,.snap_results());
 endmodule

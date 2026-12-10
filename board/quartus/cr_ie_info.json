@@ -1,0 +1,22 @@
+{
+	"system" : {
+		"platform" : "windows64",
+		"os_name" : "Windows 10",
+		"os_version" : "10.0"
+	},
+	"error" : {
+		"executable" : "quartus_map",
+		"comment" : "not_applicable",
+		"error_message" : "Access Violation at 0X00007FFADFF2293A",
+		"source_file" : "unknown",
+		"line" : "0",
+		"stack_trace" : "\t0x7ffadff22939: SYNTH_MLS + 0x2939 (MLS_ROOT::process_parallel_helper_script + 0xe5)\n\t0x7ffa96966577: SYNTH_SCL + 0x6577 (?scl_run_parallel_mls_script@@YA_NPEAVCMP_FACADE@@HHPEAVTHR_NAMED_PIPE@@1@Z + 0x217)\n\t0x7ff774b738e3: quartus_map + 0x138e3 (?execute@QSYN_FRAMEWORK@@UEAA_NXZ + 0x2d3)\n\t0x7ffb92551067: comp_qexe + 0x11067 (qexe_do_grunt + 0xa7)\n\t0x7ffb92556063: comp_qexe + 0x16063 (qexe_run + 0x353)\n\t0x7ffb92556e51: comp_qexe + 0x16e51 (?qexe_standard_main@@YAHPEAVQEXE_FRAMEWORK@@PEAPEBUQEXE_OPTION_DEFINITION@@HPEAPEBD@Z + 0xc1)\n\t0x7ff774b7b08b: quartus_map + 0x1b08b (?qsyn_main@@YAHHPEAPEBD@Z + 0x51b)\n\t0x7ffbbdc82e98: CCL_MSG + 0x12e98 (?msg_main_thread@@YAPEAXPEAX@Z + 0x18)\n\t0x7ffbbdc8467e: CCL_MSG + 0x1467e (?msg_thread_wrapper@@YAPEAXP6APEAXPEAX@Z0@Z + 0x6e)\n\t0x7ffbbdc46660: ccl_mem + 0x16660 (?mem_thread_wrapper@@YAPEAXP6APEAXPEAX@Z0@Z + 0x70)\n\t0x7ffbbdc82761: CCL_MSG + 0x12761 (?msg_exe_main@@YAHHPEAPEBDP6AHH0@Z@Z + 0xa1)\n\t0x7ff774b89872: quartus_map + 0x29872 (__tmainCRTStartup + 0x10e)\n\t0x7ffbdb0ddda6: KERNEL32 + 0x2dda6 (BaseThreadInitThunk + 0x16)\n\t0x7ffbdbfbee4b: ntdll + 0x7ee4b (RtlUserThreadStart + 0x2b)\n",
+		"subsystem" : "unknown"
+	},
+	"quartus" : {
+		"quartus_bits" : "64",
+		"version" : "18.1.0",
+		"build" : "625",
+		"edition" : "Lite Edition"
+	}
+}

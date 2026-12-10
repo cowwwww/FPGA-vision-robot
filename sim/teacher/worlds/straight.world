@@ -1,0 +1,7 @@
+# Assumed floor and camera values. Measure these on the real robot.
+robot x_m=0 y_m=0 heading_deg=0
+camera height_m=0.075 pitch_deg=45 hfov_deg=52 fwd_m=0.10
+floor colour=#B0B0B0 grid=0
+line name=track points_m=-0.3,0;3,0 width_mm=40 colour=#FFFFFF
+expect never_touch=*
+expect max_s=6 run_to_end=1

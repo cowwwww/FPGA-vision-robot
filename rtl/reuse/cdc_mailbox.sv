@@ -1,3 +1,4 @@
+// Adapted from Assignment 2. Quartus keeps the clock-crossing registers.
 // Send data between clocks and hold it until the receiver replies.
 // Start both resets together; release each on its own clock.
 module cdc_mailbox #(parameter WIDTH=16)(

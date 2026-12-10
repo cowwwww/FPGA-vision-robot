@@ -1,0 +1,10 @@
+robot x_m=0 y_m=0 heading_deg=0
+camera height_m=0.075 pitch_deg=45 hfov_deg=52 fwd_m=0.10
+floor colour=#B0B0B0 grid=0
+line name=start points_m=-0.3,0;0.65,0 width_mm=24 colour=#FFFFFF
+line name=spine points_m=0.65,-0.5;0.65,1.3 width_mm=24 colour=#FFFFFF
+line name=cross points_m=0.15,0.65;1.15,0.65 width_mm=24 colour=#FFFFFF
+line name=last points_m=0.15,1.3;1.35,1.3 width_mm=24 colour=#FFFFFF
+patch name=finish x_m=1.30 y_m=1.3 length_mm=120 width_mm=100 colour=#E02020
+expect never_touch=*
+expect max_s=47 run_to_end=1

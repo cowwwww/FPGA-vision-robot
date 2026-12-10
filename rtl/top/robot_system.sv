@@ -45,15 +45,16 @@ module robot_system #(
  reset_sync camera_reset_release(.clk(cam_clk),.arst,.reset(camera_reset));
  camera_byte_capture #(.W(W),.H(H),.VSYNC_ACTIVE_HIGH(VSYNC_ACTIVE_HIGH)) capture(
   .cam_clk,.reset(camera_reset),.href,.vsync,.data(camera_data),.pixel_format,.rgb_msb_first,.y_first,
-  .pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y);
+  .pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,.rgb565());
  robot_core #(.W(W),.H(H)) core(
-  .clk,.cam_clk,.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.threshold,.dark_line,.x,.y,
+  .card_driving(1'b0),.hard_inhibited(),
+  .cam_edges(),.cam_rows(),.clk,.cam_clk,.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.threshold,.dark_line,.x,.y,
   .stop_event,.release_event,.bypass,.sensor_required,.distance_sample,.distance_valid,.distance_mm,
   .motor_left,.motor_right,.inhibited,.stopped,.cdc_fault,.nav_state,.debug_feature_valid,
-  .debug_frame_good,.debug_row_valid,.debug_junction,.debug_centroids,.debug_counts,.debug_frame_id);
+  .debug_frame_good,.debug_row_valid,.debug_junction,.debug_centroids,.debug_counts,.debug_frame_id,.snap_results());
  camera_debug_display #(.W(W),.H(H),.H_FRONT(H_FRONT),.H_SYNC(H_SYNC),.H_BACK(H_BACK),
   .V_FRONT(V_FRONT),.V_SYNC(V_SYNC),.V_BACK(V_BACK)) display(
-  .cam_clk,.video_clk,.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,
+  .line_edges('0),.line_rows('0),.cam_clk,.video_clk,.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.x,.y,
   .red(vga_red),.green(vga_green),.blue(vga_blue),.hsync_n(vga_hsync_n),.vsync_n(vga_vsync_n),
   .blank_n(vga_blank_n),.display_valid(video_ready),.scan_x,.scan_y);
  // Motion is for measurement only until camera geometry has been calibrated.

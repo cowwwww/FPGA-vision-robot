@@ -1,0 +1,5 @@
+include base.world
+robot x_m=-0.00000 y_m=-0.70000 heading_deg=90.000000
+patch name=green_before_J1 x_m=-0.00000 y_m=-0.10000 heading_deg=90.000000 length_mm=100 width_mm=30 colour=#19993A
+expect never_touch=*
+expect max_s=5 run_to_end=1

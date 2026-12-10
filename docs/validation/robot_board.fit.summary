@@ -1,0 +1,20 @@
+Fitter Status : Successful - Thu Nov 05 16:34:27 2026
+Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Lite Edition
+Revision Name : robot_board
+Top-level Entity Name : robot_board
+Family : Cyclone V
+Device : 5CSEMA5F31C6
+Timing Models : Final
+Logic utilization (in ALMs) : 22,916 / 32,070 ( 71 % )
+Total registers : 17443
+Total pins : 133 / 457 ( 29 % )
+Total virtual pins : 0
+Total block memory bits : 2,187,872 / 4,065,280 ( 54 % )
+Total RAM Blocks : 279 / 397 ( 70 % )
+Total DSP Blocks : 65 / 87 ( 75 % )
+Total HSSI RX PCSs : 0
+Total HSSI PMA RX Deserializers : 0
+Total HSSI TX PCSs : 0
+Total HSSI PMA TX Serializers : 0
+Total PLLs : 1 / 6 ( 17 % )
+Total DLLs : 0 / 4 ( 0 % )

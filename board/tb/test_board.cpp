@@ -7,6 +7,9 @@
 #include <cstdint>
 #include <sstream>
 #include <iomanip>
+#ifndef TEST_MAX_MMPS
+#define TEST_MAX_MMPS 100
+#endif
 Vboard_adapters_top d;
 std::vector<int> serial;
 int pixels=0,starts=0,ends=0,aborts=0;
@@ -19,6 +22,7 @@ void tick(){
  starts+=d.sof;ends+=d.eof;aborts+=d.frame_abort;
  if(d.pixel_valid){
   if(check_camera){require(d.x==pixels%320 && d.y==pixels/320,"QVGA coordinate/order");
+   require(d.rgb565==rgb(2*d.x+1,2*d.y+1),"RGB colour and pixel alignment");
    require(d.gray==grayof(rgb(2*d.x+1,2*d.y+1)),"RGB565 grayscale/decimation");}
   pixels++;
  }
@@ -37,13 +41,36 @@ std::string decode(){
 }
 std::vector<std::string> lines(){auto s=decode();std::vector<std::string> a;size_t p=0,q;
  while((q=s.find('\n',p))!=std::string::npos){if(q>p)a.push_back(s.substr(p,q-p+1));p=q+1;}return a;}
-const std::string zero="{\"T\":1,\"L\": 0.000,\"R\": 0.000}\n";
-const std::string drive="{\"T\":1,\"L\": 0.100,\"R\":-0.050}\n";
-std::string wheel(int v){if(v>255)v=255;if(v< -255)v=-255;int m=(v<0?-v:v)*100/255;
- std::ostringstream s;s<<(v<0&&m?'-':' ')<<"0."<<std::setfill('0')<<std::setw(3)<<m;return s.str();}
+const std::string zero="{\"T\":11,\"L\":0,\"R\":0}\n";
+std::string wheel(int v);
+const std::string drive="{\"T\":11,\"L\":"+wheel(255)+",\"R\":"+wheel(-128)+"}\n";
+#ifndef TEST_BOOST
+#define TEST_BOOST 0
+#endif
+#ifndef TEST_MIN_PWM
+#define TEST_MIN_PWM 24
+#endif
+#ifndef TEST_MAX_PWM
+#define TEST_MAX_PWM 60
+#endif
+#ifndef TEST_TURN_PWM
+#define TEST_TURN_PWM 0
+#endif
+#ifndef TEST_LINEAR
+#define TEST_LINEAR 0
+#endif
+int pwm_for(int v,bool turning=true){
+ if(v>255)v=255;if(v< -255)v=-255;
+ int target=std::abs(v)*TEST_MAX_MMPS/255;
+ if(!target)return 0;
+ int pwm=(TEST_LINEAR ? TEST_MIN_PWM : 15+TEST_BOOST)+(target*10+26)/53;
+ if(pwm<TEST_MIN_PWM)pwm=TEST_MIN_PWM;if(turning && pwm<TEST_TURN_PWM)pwm=TEST_TURN_PWM;if(pwm>TEST_MAX_PWM)pwm=TEST_MAX_PWM;
+ return v<0 ? -pwm:pwm;
+}
+std::string wheel(int v){return std::to_string(pwm_for(v));}
 int main(int argc,char**argv){Verilated::commandArgs(argc,argv);try{
  reset();ticks(1500);auto a=lines();require(a.size()==1 && a[0]==zero,"boot must send zero");
- d.inhibit=0;d.left=32767;d.right=uint16_t(-128);ticks(2500);a=lines();require(a.size()>=2 && a[1]==drive,"clamp scale sign");
+ d.inhibit=0;d.left=32767;d.right=uint16_t(-128);ticks(2500);a=lines();require(a.size()>=2 && a[1]==drive,"PWM clamp and sign");
  // Sweep stop across the complete in-flight packet, including its boundaries.
  for(int phase=0;phase<1300;phase+=29){
   reset();ticks(1500);d.inhibit=0;d.left=255;d.right=uint16_t(-128);
@@ -58,13 +85,23 @@ int main(int argc,char**argv){Verilated::commandArgs(argc,argv);try{
   // Limit to remaining current packet plus one complete zero packet (2520 clocks).
   auto full=serial;serial.resize(stop_cycle+2520);a=lines();require(a.back()==zero,"stop latency bound");serial=full;
  }
- reset();ticks(1500);d.inhibit=0;d.left=1;d.right=uint16_t(-2);ticks(2500);
+ reset();ticks(1500);d.inhibit=0;d.left=1;d.right=uint16_t(-1);ticks(2500);
  require(d.packet_zero,"sub-mm/s targets must report zero");
  for(int command=-300;command<=300;command++){
   reset();ticks(1500);d.inhibit=0;d.left=uint16_t(command);d.right=uint16_t(-command);ticks(2500);
   a=lines();require(a.size()>=2,"scaled packet absent");
-  require(a[1]=="{\"T\":1,\"L\":"+wheel(command)+",\"R\":"+wheel(-command)+"}\n","exhaustive wheel conversion");
+  int bounded=command>255?255:command< -255?-255:command;
+  int pwm=pwm_for(bounded);
+  int mmps=pwm==0 ? 0:(std::abs(pwm)-15)*53/10*(pwm<0?-1:1);
+  require(int16_t(d.sent_left_mmps)==mmps && int16_t(d.sent_right_mmps)==-mmps,"distance estimate must follow sent PWM");
+  require(a[1]=="{\"T\":11,\"L\":"+wheel(command)+",\"R\":"+wheel(-command)+"}\n","exhaustive wheel conversion");
  }
+ // Forward commands must not acquire the opposite-wheel turn floor.
+ reset();ticks(1500);d.inhibit=0;d.left=80;d.right=80;ticks(2500);a=lines();
+ require(a[1]=="{\"T\":11,\"L\":"+std::to_string(pwm_for(80,false))+",\"R\":"+std::to_string(pwm_for(80,false))+"}\n","straight independent of turn floor");
+ // A rounded-to-zero inner command cannot turn a one-wheel arc into a pivot.
+ reset();ticks(1500);d.inhibit=0;d.left=1;d.right=uint16_t(-80);ticks(2500);a=lines();
+ require(a[1]=="{\"T\":11,\"L\":"+std::to_string(pwm_for(1,false))+",\"R\":"+std::to_string(pwm_for(-80,false))+"}\n","one zero wheel must not invoke pivot floor");
  // Targets changing during a packet must not tear either wheel field.
  reset();ticks(1500);d.inhibit=0;d.left=255;d.right=uint16_t(-128);ticks(700);
  d.left=uint16_t(-255);d.right=255;ticks(1400);a=lines();require(a[1]==drive,"packet snapshot torn");

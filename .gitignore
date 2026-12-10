@@ -5,3 +5,13 @@ quartus/output_files/
 quartus/*.qws
 __pycache__/
 *.pyc
+
+# Board builds and local simulation output
+board/quartus/db/
+board/quartus/incremental_db/
+board/quartus/output_files/
+board/quartus/*.qws
+validation_final/*
+!validation_final/release_result.json
+!validation_final/build_input_sha256.json
+*.sof

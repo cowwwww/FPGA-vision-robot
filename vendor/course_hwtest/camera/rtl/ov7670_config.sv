@@ -23,9 +23,13 @@
  */
 module ov7670_config #(
     parameter int SCCB_CLK_HZ = 100_000,   // the clock this module and the I2C master run on
+    // Group13 V13 extension: preserve course default; board may select opposite mount.
+    parameter logic [7:0] MOUNT_MVFP = 8'h37,
+    parameter bit AUTO_WHITE_BALANCE = 1, // V26: false learns white for 3s then locks gains
     parameter bit TUNING      = 1          // 1: also send OmniVision's picture-quality values
 ) (
     input  logic clk,                      // SCCB bit clock, <= 400 kHz (Table 4)
+    input  logic calibrate,                  // V26: hold AWB learning; release to freeze
     input  logic reset,                    // synchronous, active high: starts the sequence again
     output logic sioc,                     // camera SIO_C
     inout  wire  siod,                     // camera SIO_D (open drain; the breakout has the pull-up)
@@ -43,7 +47,8 @@ module ov7670_config #(
     // driver, used by this course since 2023): the camera works without them, the picture is
     // better with them. Every entry is one SCCB write.
     localparam int N_CORE = 17;
-    localparam int N_ALL  = 78;
+    localparam int N_ALL  = 79;
+    localparam int T_WHITE = 3 * SCCB_CLK_HZ;
     localparam logic [15:0] ROM [0:N_ALL-1] = '{
         16'h1280,   // COM7   reset all registers (the sequencer waits T_SETTLE after this one)
         16'h3A04,   // TSLB   no negative image, normal UV order, no automatic window
@@ -61,7 +66,7 @@ module ov7670_config #(
         16'h1902,   // VSTRT  \
         16'h1A7A,   // VSTOP   } window rows 10..490: 480 high (Linux driver)
         16'h030A,   // VREF   /
-        16'h1E37,   // MVFP   mirror + vertical flip: the module hangs upside down on the loom (0x07 = neither)
+        {8'h1E,MOUNT_MVFP}, // MVFP   mirror + vertical flip: the module hangs upside down on the loom (0x07 = neither)
         // Room lights flicker at 100 Hz (50 Hz mains). Unless the exposure is a whole number of
         // 10 ms periods the picture's brightness beats against it; the banding filter makes it so.
         // The default COM8 (0x8F) has the filter OFF, which is why past years' pictures pulsed.
@@ -135,9 +140,10 @@ module ov7670_config #(
         16'h9A84,
         16'h9B29,
         16'h9C03,
-        16'h7804 
+        16'h7804,
+        16'h13E5 // V26: freeze white balance after the neutral-paper settling interval
     };
-    localparam int N = TUNING ? N_ALL : N_CORE;
+    localparam int N = TUNING ? (AUTO_WHITE_BALANCE ? N_ALL-1:N_ALL) : N_CORE;
 
     // ---- the I2C master from Lesson 3 --------------------------------------------------------
     logic [15:0] cmd;
@@ -151,20 +157,22 @@ module ov7670_config #(
     // ---- the sequencer ---------------------------------------------------------------------------
     enum logic [2:0] {RESET_LOW, SETTLE, LOAD, WAIT, NEXT, DONE} state = RESET_LOW, next_state;
     logic [$clog2(N_ALL)-1:0] index = '0;   // which ROM entry is being sent
-    logic [$clog2(T_SETTLE+1)-1:0] wait_count = '0;
+    logic [$clog2(T_WHITE+1)-1:0] wait_count = '0;
     logic settle_after;                     // the entry just sent was the software reset
 
-    assign settle_after = (ROM[index] == 16'h1280);
+    assign settle_after = (ROM[index] == 16'h1280) ||
+        (!AUTO_WHITE_BALANCE && TUNING && index==N_ALL-2);
 
     always_comb begin
         next_state = state;
         case (state)
             RESET_LOW: next_state = (wait_count == T_RESET - 1)  ? SETTLE : RESET_LOW;
-            SETTLE:    next_state = (wait_count == T_SETTLE - 1) ? LOAD : SETTLE;
+            SETTLE:    next_state = (wait_count >= ((!AUTO_WHITE_BALANCE && index==N_ALL-1) ? T_WHITE:T_SETTLE) - 1 &&
+                            !(!AUTO_WHITE_BALANCE && index==N_ALL-1 && calibrate)) ? LOAD : SETTLE;
             LOAD:      next_state = WAIT;
             WAIT:      next_state = !ready ? WAIT : (m_error ? LOAD : NEXT);   // no acknowledge: send it again
             NEXT:      next_state = (index == N - 1) ? DONE : (settle_after ? SETTLE : LOAD);
-            DONE:      next_state = DONE;
+            DONE:      next_state = (!AUTO_WHITE_BALANCE && calibrate) ? RESET_LOW:DONE;
         endcase
     end
 
@@ -174,7 +182,9 @@ module ov7670_config #(
         end else begin
             state <= next_state;
             case (state)
-                RESET_LOW, SETTLE: wait_count <= (next_state == state) ? wait_count + 1'b1 : '0;
+                RESET_LOW, SETTLE: wait_count <= (next_state != state) ? '0 :
+                    (wait_count < T_WHITE ? wait_count + 1'b1:wait_count);
+                DONE: if(!AUTO_WHITE_BALANCE && calibrate)begin index<='0;wait_count<='0;end
                 LOAD:              cmd <= ROM[index];
                 NEXT:              index <= index + 1'b1;
                 default: ;

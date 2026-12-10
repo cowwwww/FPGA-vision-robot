@@ -1,0 +1,22 @@
+`verilator_config
+// The course's own files give Verilator warnings that are known and harmless (power-up values, which Quartus
+// loads; Lesson 3's I2C master; the models). They are switched off here, file by file, so that verilator.log
+// shows the warnings about your own files. If you change one of these files, take its line out.
+lint_off -file "*rtl/chassis_drive.sv"
+lint_off -file "*rtl/uart_tx.sv"
+lint_off -file "*rtl/clock_divider.sv"
+lint_off -file "*rtl/i2c_master.sv"
+lint_off -file "*rtl/ov7670_config.sv"
+lint_off -file "*rtl/ov7670_hold.sv"
+lint_off -file "*rtl/ov7670_capture.sv"
+lint_off -file "*rtl/video_pll.sv"
+lint_off -file "*rtl/sonar_pll.sv"
+lint_off -file "*rtl/sonar_range.sv"
+lint_off -file "*rtl/cdc_latch.sv"
+lint_off -file "*rtl/hex_digit.sv"
+lint_off -file "*tb/ov7670_model.sv"
+lint_off -file "*tb/robot_world.sv"
+lint_off -file "*tb/ugv02_model.sv"
+lint_off -file "*tb/hcsr04_model.sv"
+lint_off -file "*tb/vga_sink_sim.sv"
+lint_off -file "*tb/vga_monitor_model.sv"

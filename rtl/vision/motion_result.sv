@@ -58,3 +58,42 @@ module motion_result #(
   end
  end
 endmodule
+
+// Read-only calibration evidence. Gross accepted Y shift is pixels, not mm
+// and not a calibrated path length (yaw and stationary jitter can contribute).
+module motion_quality_stats #(parameter integer DW=6)(
+ input logic clk,reset,enable,result_valid,match_valid,at_search_boundary,
+ input logic signed [DW-1:0] dy,
+ input logic [15:0] reference_id,current_id,
+ output logic [31:0] accepted_results,rejected_results,absolute_y_pixels
+);
+ wire usable=match_valid && !at_search_boundary && current_id==16'(reference_id+16'd1);
+ wire [DW-1:0] magnitude=dy<0 ? $unsigned(-dy):$unsigned(dy);
+ wire [32:0] next_total={1'b0,absolute_y_pixels}+33'(magnitude);
+ always_ff @(posedge clk)begin
+  if(reset)begin accepted_results<=0;rejected_results<=0;absolute_y_pixels<=0;end
+  else if(enable && result_valid)begin
+   if(usable)begin
+    if(!(&accepted_results))accepted_results<=accepted_results+1'b1;
+    absolute_y_pixels<=next_total[32] ? 32'hffffffff:next_total[31:0];
+   end else if(!(&rejected_results))rejected_results<=rejected_results+1'b1;
+  end
+ end
+endmodule
+
+// Manual image-displacement acquisition window. Reset the matcher reference
+// on each new run so no pair can span the paused interval. Units remain pixels.
+module motion_measurement #(parameter integer DW=5)(
+ input logic clk,reset,enable,clear,result_valid,match_valid,at_search_boundary,frame_dropped,
+ input logic signed [DW-1:0] dx,dy,
+ input logic [15:0] reference_id,current_id,
+ output wire capture_reset,accepted,rejected,tracking_valid,continuity_lost,overflow,
+ output wire signed [31:0] total_x,total_y
+);
+ logic previous_enable;
+ always_ff @(posedge clk)if(reset)previous_enable<=0;else previous_enable<=enable;
+ assign capture_reset=reset || clear || (enable && !previous_enable);
+ motion_result #(.DW(DW)) accumulator(.clk,.reset(capture_reset),.result_valid(result_valid && enable),
+  .match_valid,.at_search_boundary,.frame_dropped(frame_dropped && enable),.dx,.dy,.reference_id,.current_id,
+  .accepted,.rejected,.tracking_valid,.continuity_lost,.overflow,.total_x,.total_y);
+endmodule

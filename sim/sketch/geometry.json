@@ -1,0 +1,332 @@
+{
+  "source": "reference.jpg",
+  "units": "metres",
+  "start": {
+    "xy": [
+      -0.8,
+      -0.05
+    ],
+    "heading_deg": -116.56505117707799
+  },
+  "junctions": {
+    "J1": [
+      0,
+      0
+    ],
+    "J2": [
+      -0.72,
+      0.72
+    ],
+    "J3": [
+      -1.3,
+      0.72
+    ],
+    "J4": [
+      0.72,
+      0.72
+    ],
+    "J5": [
+      0.12,
+      1.92
+    ]
+  },
+  "paths": {
+    "start": [
+      [
+        -0.8,
+        -0.05
+      ],
+      [
+        -1.15,
+        -0.75
+      ],
+      [
+        -0.95,
+        -1.15
+      ],
+      [
+        -0.5,
+        -1.15
+      ],
+      [
+        0,
+        -0.8
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "J1_J2": [
+      [
+        0,
+        0
+      ],
+      [
+        -0.72,
+        0.72
+      ]
+    ],
+    "J2_J3": [
+      [
+        -0.72,
+        0.72
+      ],
+      [
+        -1.3,
+        0.72
+      ]
+    ],
+    "J3_up": [
+      [
+        -1.3,
+        0.72
+      ],
+      [
+        -1.3,
+        1.4
+      ]
+    ],
+    "J3_down": [
+      [
+        -1.3,
+        0.72
+      ],
+      [
+        -1.3,
+        0.08
+      ]
+    ],
+    "green_route": [
+      [
+        -0.72,
+        0.72
+      ],
+      [
+        -0.28,
+        1.16
+      ],
+      [
+        0.12,
+        0.76
+      ],
+      [
+        -0.08,
+        0.56
+      ]
+    ],
+    "J1_J4": [
+      [
+        0,
+        0
+      ],
+      [
+        0.72,
+        0.72
+      ]
+    ],
+    "J4_J5": [
+      [
+        0.72,
+        0.72
+      ],
+      [
+        0.12,
+        1.92
+      ]
+    ],
+    "right_arm": [
+      [
+        0.72,
+        0.72
+      ],
+      [
+        1.32,
+        0.72
+      ],
+      [
+        1.32,
+        -0.45
+      ],
+      [
+        0.72,
+        -0.45
+      ],
+      [
+        0.72,
+        0.05
+      ]
+    ],
+    "top_left": [
+      [
+        0.12,
+        1.92
+      ],
+      [
+        -1.05,
+        1.92
+      ]
+    ],
+    "top_zigzag": [
+      [
+        0.12,
+        1.92
+      ],
+      [
+        0.5,
+        2.3
+      ],
+      [
+        1.0,
+        1.8
+      ],
+      [
+        1.3,
+        2.1
+      ]
+    ]
+  },
+  "goal": [
+    -0.08,
+    0.56
+  ],
+  "instruction_centres": {
+    "J1": [
+      -6.123233995736766e-18,
+      -0.1
+    ],
+    "J2": [
+      -0.6492893218813452,
+      0.6492893218813452
+    ]
+  },
+  "correct_route": {
+    "polyline": [
+      [
+        -0.8,
+        -0.05
+      ],
+      [
+        -1.15,
+        -0.75
+      ],
+      [
+        -0.95,
+        -1.15
+      ],
+      [
+        -0.5,
+        -1.15
+      ],
+      [
+        0,
+        -0.8
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -0.72,
+        0.72
+      ],
+      [
+        -0.28,
+        1.16
+      ],
+      [
+        0.12,
+        0.76
+      ],
+      [
+        -0.08,
+        0.56
+      ]
+    ],
+    "junction_choices": [
+      {
+        "junction": "J1",
+        "colour": "blue",
+        "turn": "left",
+        "heading_change_deg": 45
+      },
+      {
+        "junction": "J2",
+        "colour": "red",
+        "turn": "right",
+        "heading_change_deg": -90
+      }
+    ],
+    "max_heading_change_deg": 90.00000000000003
+  },
+  "ordinary_corner_angles_deg": [
+    [
+      "start",
+      1,
+      53.13010235415598
+    ],
+    [
+      "start",
+      2,
+      63.434948822922024
+    ],
+    [
+      "start",
+      3,
+      34.99202019855866
+    ],
+    [
+      "start",
+      4,
+      55.00797980144134
+    ],
+    [
+      "green_route",
+      1,
+      90.0
+    ],
+    [
+      "green_route",
+      2,
+      90.00000000000003
+    ],
+    [
+      "right_arm",
+      1,
+      90.0
+    ],
+    [
+      "right_arm",
+      2,
+      90.0
+    ],
+    [
+      "right_arm",
+      3,
+      90.0
+    ],
+    [
+      "top_zigzag",
+      1,
+      89.99999999999997
+    ],
+    [
+      "top_zigzag",
+      2,
+      90.0
+    ]
+  ],
+  "assumptions": [
+    "Connectivity follows the sketch; pencil spacing is not a measured course dimension.",
+    "Metre coordinates are simulation assumptions. The graph spans about 2.6 by 3.5 m.",
+    "Every ordinary bend and every turn on the intended start-to-green route is at most 90 degrees.",
+    "J1 remains a 45-degree left/right fork rather than being silently changed into a 90-degree T.",
+    "Tape width 24 mm; direction strips are 100 mm long and 24 mm wide. They cover 50 to 150 mm before the junction centre.",
+    "Green stop strip is 100 by 30 mm.",
+    "Camera height75mm, pitch45deg, forward offset100mm; measure on real robot before physical prediction.",
+    "Physical colour strips cover tape; sketch/ground_patches.py corrects teacher floor layering without injecting RTL labels.",
+    "Correction cases place the new strip in the stopped camera view; the original passed strip is behind the camera.",
+    "Wrong unavailable direction waits. Wrong but available direction is obeyed, with no automatic backtracking.",
+    "Current policy: blue left, red right, green stop, yellow ignored."
+  ]
+}

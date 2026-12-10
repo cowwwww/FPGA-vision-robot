@@ -1,0 +1,3 @@
+# Start 12 mm to the left of the tape on a bright grey floor.
+include bright_floor.world
+set robot y_m=0.012

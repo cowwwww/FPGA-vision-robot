@@ -1,0 +1,141 @@
+{
+  "scope": "Additional actual heading changes of 105/120 degrees",
+  "cases": {
+    "angle105_left": {
+      "world": "extra_angles/angle105_left.world",
+      "geometry": "extra_angles/angle105_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 1,
+        "exit_segment": "left",
+        "turn_angle_deg": 105,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 190,
+        "strip_edges_before_junction_mm": [
+          140,
+          240
+        ]
+      }
+    },
+    "angle105_close100_left": {
+      "world": "extra_angles/angle105_close100_left.world",
+      "geometry": "extra_angles/angle105_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 1,
+        "exit_segment": "left",
+        "turn_angle_deg": 105,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 100,
+        "strip_edges_before_junction_mm": [
+          50,
+          150
+        ]
+      }
+    },
+    "angle105_right": {
+      "world": "extra_angles/angle105_right.world",
+      "geometry": "extra_angles/angle105_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 4,
+        "exit_segment": "right",
+        "turn_angle_deg": 105,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 190,
+        "strip_edges_before_junction_mm": [
+          140,
+          240
+        ]
+      }
+    },
+    "angle105_close100_right": {
+      "world": "extra_angles/angle105_close100_right.world",
+      "geometry": "extra_angles/angle105_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 4,
+        "exit_segment": "right",
+        "turn_angle_deg": 105,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 100,
+        "strip_edges_before_junction_mm": [
+          50,
+          150
+        ]
+      }
+    },
+    "angle120_left": {
+      "world": "extra_angles/angle120_left.world",
+      "geometry": "extra_angles/angle120_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 1,
+        "exit_segment": "left",
+        "turn_angle_deg": 120,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 190,
+        "strip_edges_before_junction_mm": [
+          140,
+          240
+        ]
+      }
+    },
+    "angle120_close100_left": {
+      "world": "extra_angles/angle120_close100_left.world",
+      "geometry": "extra_angles/angle120_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 1,
+        "exit_segment": "left",
+        "turn_angle_deg": 120,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 100,
+        "strip_edges_before_junction_mm": [
+          50,
+          150
+        ]
+      }
+    },
+    "angle120_right": {
+      "world": "extra_angles/angle120_right.world",
+      "geometry": "extra_angles/angle120_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 4,
+        "exit_segment": "right",
+        "turn_angle_deg": 120,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 190,
+        "strip_edges_before_junction_mm": [
+          140,
+          240
+        ]
+      }
+    },
+    "angle120_close100_right": {
+      "world": "extra_angles/angle120_close100_right.world",
+      "geometry": "extra_angles/angle120_geometry.json",
+      "max_s": 8,
+      "kind": "exit",
+      "expected": {
+        "choice": 4,
+        "exit_segment": "right",
+        "turn_angle_deg": 120,
+        "strip_length_mm": 100,
+        "strip_centre_before_junction_mm": 100,
+        "strip_edges_before_junction_mm": [
+          50,
+          150
+        ]
+      }
+    }
+  }
+}

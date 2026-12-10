@@ -1,0 +1,5 @@
+include base.world
+robot x_m=-0.85000 y_m=0.72000 heading_deg=180.000000
+patch name=yellow_J3 x_m=-1.20000 y_m=0.72000 heading_deg=180.000000 length_mm=100 width_mm=24 colour=#F2D820
+expect never_touch=*
+expect max_s=5 run_to_end=1

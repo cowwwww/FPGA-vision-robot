@@ -1,0 +1,2 @@
+# PASS stop latency display: ceiling microseconds, 3.500/30/50 ms and saturation
+# Errors: 0, Warnings: 0

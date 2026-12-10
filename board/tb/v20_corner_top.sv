@@ -1,0 +1,19 @@
+module robust_line_top #(parameter integer FOLLOW_PROFILE=0,HOLD_FRAMES=0)(
+ input logic bypass,clk,arst,pixel_valid,sof,eof,frame_abort,dark_line,stop_event,release_event,
+ input logic [7:0] gray,threshold,y,
+ input logic [8:0] x,
+ output wire feature_valid,frame_good,inhibited,
+ output wire [2:0] row_valid,junction,
+ output wire [26:0] centroids,counts,
+ output wire [3:0] nav_state,
+ output wire signed [15:0] motor_left,motor_right
+);
+ robot_core #(.CORNER_PIVOT_MAX_CYCLES(1500000),.CORNER_APPROACH_CYCLES(100000),.CORNER_MIN_CYCLES(100000),.CORNER_TIMEOUT_CYCLES(2000000),.FRAME_TIMEOUT(200000),.FOLLOW_PROFILE(FOLLOW_PROFILE),.HOLD_FRAMES(HOLD_FRAMES),.ROBUST_LINE(1),.BASE_SPEED(154),.ROW_FALLBACK(1)) core(
+  .card_driving(1'b0),.hard_inhibited(),
+  .cam_edges(),.cam_rows(),.clk,.cam_clk(clk),.arst,.pixel_valid,.sof,.eof,.frame_abort,.gray,.threshold,.dark_line,.x,.y,
+  .stop_event,.release_event,.bypass,.sensor_required(1'b0),
+  .distance_sample(1'b0),.distance_valid(1'b0),.distance_mm(16'b0),
+  .motor_left,.motor_right,.inhibited,.stopped(),.cdc_fault(),.nav_state,
+  .debug_feature_valid(feature_valid),.debug_frame_good(frame_good),.debug_row_valid(row_valid),
+  .debug_junction(junction),.debug_centroids(centroids),.debug_counts(counts),.debug_frame_id(),.snap_results());
+endmodule

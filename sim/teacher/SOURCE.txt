@@ -1,0 +1,35 @@
+Teacher simulator: Robot in the Loop, V2026.2, Lewis Watts, MTRX3700.
+Downloaded from Ed on 3 November 2026.
+https://edstem.org/au/courses/37268/lessons/111797/slides/840268
+https://edstem.org/au/courses/37268/discussion/3689847
+
+course/tb and course/tools retain the teacher models and plotting code.
+world_tb.sv allows one verified empty line at power-up, before the first command.
+Our UART uses this newline to discard an old partial packet. All later UART
+problems still fail the test; the teacher chassis model is unchanged.
+course/tb/ov7670_capture.sv is the teacher camera monitor from rtl/.
+run.py compiles the source files listed in the board's Quartus project.
+top_level.sv wraps robot_board without changing its controls.
+mission.svh presses KEY2 after the sensors are ready and checks each test.
+The tests use SW9 and SW8 on, SW0 off.
+
+From the project folder:
+python3 -m pip install -r sim/teacher/requirements.txt
+python3 sim/teacher/run.py straight
+python3 sim/teacher/run.py bright_floor --mission straight
+python3 sim/teacher/run.py red_stop
+python3 sim/teacher/run.py no_line
+python3 sim/teacher/run.py obstacle
+python3 sim/teacher/run.py junction
+python3 sim/teacher/run.py straight --preview
+
+Verilator 5 and a C++ compiler are required. Use Linux, macOS or WSL.
+Results go to sim/teacher/results/<world>/.
+check_path.py also checks continuous motion in straight-line tests.
+summary.json gives the result and the simulated distance travelled.
+A failed mission gives exit code 1. Build errors are in results/build.log.
+
+The obstacle test checks detection and the start of avoidance, not a full detour.
+The junction world is a longer exploratory test; passing is not assumed.
+World dimensions and camera settings are assumptions, not robot measurements.
+path.csv is simulator ground truth. The real robot's route.svg is an estimate.

@@ -1,0 +1,2 @@
+# PASS stop latency meter: exact clocks, both sources, maximum, idle veto, bounce, nonzero packets, timeout and clear
+# Errors: 0, Warnings: 0

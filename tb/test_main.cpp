@@ -105,7 +105,7 @@ struct Simulation {
   d.distance_sample=0;d.distance_valid=0;d.distance_mm=1000;d.dark_line=1;d.threshold=96;
   d.unit_inhibit=1;d.unit_steering=0;d.unit_speed=0;d.unit_centroids=0;
   d.unit_uart_valid=0;d.unit_uart_abort=0;d.unit_uart_data=0;
-  d.div_start=0;d.div_n=0;d.div_d=0;d.j_present=0;d.j_request=0;d.j_key=0;d.j_available=0;
+  d.div_start=0;d.div_n=0;d.div_d=0;
   d.d_sample=0;d.d_valid=0;d.d_mm=0;
   tick(8);d.arst=0;d.unit_reset=0;tick(10);features.clear();packets.clear();captured.clear();capture_errors=0;
  }
@@ -189,7 +189,7 @@ void test_uart(Simulation& s) {
  }
  std::cout<<"PASS UART: all 256 bytes, bit timing, abort at 40 phases\n";
 }
-void test_distance_junction(Simulation& s) {
+void test_distance(Simulation& s) {
  s.reset();
  auto sample=[&](bool valid,unsigned mm) {s.d.d_valid=valid;s.d.d_mm=mm;s.d.d_sample=1;s.tick();s.d.d_sample=0;s.tick();};
  check(s.d.d_fault && s.d.d_blocked,"sensor reset unsafe");
@@ -200,17 +200,7 @@ void test_distance_junction(Simulation& s) {
  s.tick(45);check(s.d.d_fault && s.d.d_blocked,"distance timeout");
  sample(true,300);check(s.d.d_blocked,"timeout requires full clear sequence");sample(true,300);sample(true,300);check(!s.d.d_blocked,"distance fresh recovery");
  sample(false,1000);check(s.d.d_fault && s.d.d_blocked,"invalid reading stops");
- auto visit=[&](unsigned key,unsigned avail) {
-  s.d.j_present=0;s.d.j_request=0;s.tick();s.d.j_key=key;s.d.j_available=avail;s.d.j_present=1;s.d.j_request=1;s.tick();
- };
- visit(12,7);check(s.d.j_valid && s.d.j_choice==1 && !s.d.j_revisited,"new junction prefers straight");
- s.tick();check(!s.d.j_valid,"one choice per junction episode");
- visit(12,7);check(s.d.j_choice==0 && s.d.j_revisited,"remember earlier branch");
- visit(12,7);check(s.d.j_choice==2,"third branch");visit(12,7);check(s.d.j_choice==1,"new exploration round");
- visit(18,0);check(!s.d.j_valid,"no available branch");
- for(unsigned key=20;key<24;key++) visit(key,1);
- visit(12,7);check(!s.d.j_revisited && s.d.j_choice==1,"bounded memory eviction");
- std::cout<<"PASS distance validity/hysteresis/timeout + junction history/eviction\n";
+ std::cout<<"PASS distance validity/hysteresis/timeout\n";
 }
 void test_vision(Simulation& s,const char* vectors) {
  s.reset();std::ifstream in(vectors);check(bool(in),"open golden vectors");unsigned count;in>>count;
@@ -460,7 +450,7 @@ int main(int argc,char** argv) {
  Verilated::commandArgs(argc,argv);
  try {
   Simulation s;
-  test_motor_curve(s);test_safety(s);test_divider(s);test_uart(s);test_distance_junction(s);
+  test_motor_curve(s);test_safety(s);test_divider(s);test_uart(s);test_distance(s);
   test_vision(s,argc>1 ? argv[1]:"build/vision_vectors.txt");test_system(s);test_stop_states(s);test_capture(s);test_abort_pending(s);test_overlay(s);test_frame_configuration(s);test_framebuffer(s);test_video(s);test_display_independence(s);
   std::cout<<"ALL TESTS PASSED\n";return 0;
  } catch(const std::exception& e) {std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}
