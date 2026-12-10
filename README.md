@@ -19,9 +19,15 @@ flowchart LR
     Meter --> Display[Seven-segment display and JTAG]
 ```
 
-- [Line detection](rtl/vision/line_detector.sv) extracts three row centroids. [Curve fitting](rtl/vision/curve_fit.sv) estimates the path for lookahead steering.
-- [Branch tracking](board/rtl/branch_arm_tracker.sv) and [mission vision](board/rtl/mission_vision.sv) process junctions and colour markers. [Image motion estimation](rtl/vision/image_translation_sad.sv) uses sum of absolute differences to estimate local image shift.
-- The [board top level](board/rtl/robot_board.sv) connects the camera, VGA, IR, diagnostics and [UART chassis transport](board/rtl/chassis_json_tx.sv).
+## Vision algorithms and motion control
+
+**Line geometry.** The streaming detector locates the dominant line segment on three horizontal scanlines and reports its centre and validity on each. Their relative positions distinguish a lateral offset from a change in heading. The curve-fitting module also provides a quadratic lookahead estimate: for equally spaced near, middle and far rows, the interpolated target is `(-near + 6 × middle + 3 × far) / 8`, clamped to the image width. [Line detector](rtl/vision/line_detector.sv) · [Curve fit](rtl/vision/curve_fit.sv)
+
+**Differential steering.** The board selects tracking profile 6. In ordinary tracking, the controller multiplies its steering signal by 2.5, limits the correction to the current forward command, then adds it to the left wheel and subtracts it from the right. This gives a forward arc with a tighter radius as the error grows. A large error, a missing near row or a clipped detection reduces the nominal command from 80 to 56. Accepted single-row tracking uses 44. These values are controller command units. [Tracking controller](rtl/top/robot_core.sv) · [Board configuration](board/rtl/robot_board.sv)
+
+**Corners and junctions.** A distant angled segment can be the first sign of a corner. The corner state machine continues following the incoming line until near-row evidence authorizes the turn. During the pivot it commands opposing wheel speeds and watches for line reacquisition. Separate vision modules track branch arms and colour markers for junction decisions. [Corner controller](rtl/top/robot_core.sv) · [Branch tracker](board/rtl/branch_arm_tracker.sv) · [Mission vision](board/rtl/mission_vision.sv)
+
+**Image motion.** A local block matcher compares a reference patch with candidate positions in the next frame, summing absolute pixel differences at each displacement. The lowest-cost candidate gives an image-plane shift. Match quality and frame continuity gate which estimates are accumulated. [Block matcher](rtl/vision/image_translation_sad.sv) · [Motion result logic](rtl/vision/motion_result.sv)
 
 ## Firmware 46 · Emergency-stop instrumentation
 
