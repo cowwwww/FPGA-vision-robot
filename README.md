@@ -2,6 +2,8 @@
 
 A real-time SystemVerilog design for a camera-guided robot on the Terasic DE1-SoC (Intel Cyclone V). The FPGA processes a 320 × 240 grayscale stream, tracks a line and selects branches, then sends wheel-speed commands over UART. Developed by Group 13 for the MTRX3700 major project at the University of Sydney.
 
+Follow one camera frame across the clock boundary and one stop command onto the serial wire in the [firmware design case study](docs/firmware-46-design.md). It includes the three UART timing cases and the FPGA resource budget.
+
 ## Architecture
 
 ```mermaid
