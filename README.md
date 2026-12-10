@@ -6,14 +6,14 @@ On the physical course, the robot selected **both correct exits in at least five
 
 ## Engineering highlights
 
-| Area | Design and evidence |
+The FPGA processes the live camera stream along three paths. The line follower uses three scanlines to steer. The mission controller examines 28 rows to verify that a requested branch joins the current path. A third path estimates local image motion for diagnostics. Each produces a different result from the same camera input. [Board integration](board/rtl/robot_board.sv)
+
+| Subsystem | What runs on the board |
 | --- | --- |
-| Computer vision and perception | Row-adaptive segmentation traces connected branches. A separate block matcher estimates image displacement and rejects ambiguous patches. [Perception and recorded-image replay](docs/firmware-46-design.md#recognising-cards-and-connected-forks) |
-| Robotics and controls | Differential steering handles ordinary tracking. A mission state machine commits to a fork, supervises the turn and reacquires the outgoing line. [Navigation design](docs/firmware-46-design.md#card-guided-mission-state-machine) |
-| Digital design and FPGA architecture | Camera, control and display run in separate clock domains. Toggle handshakes transfer coherent feature records, while banked on-chip RAM buffers entire frames. [Clock crossings](docs/firmware-46-design.md#how-one-camera-frame-becomes-a-steering-input) |
-| Embedded systems and hardware bring-up | JTAG snapshots expose the exact grayscale samples used by the detector. The chassis UART and an independent latency counter make the effect of a stop command observable on the board. [Capture and display](docs/firmware-46-design.md#frame-capture-and-display) |
-| Design verification | C++ and SystemVerilog benches, Python reference models, recorded-frame replay and deliberate fault injection exercise the path from pixel input to serial output. [Verification evidence](docs/firmware-46-design.md#verification-from-pixels-to-wheel-commands) |
-| Hardware performance analysis | Cycle counts explain UART latency. Post-fit resource usage and setup and hold slack show how the integrated design fits on Cyclone V. [FPGA implementation cost](docs/firmware-46-design.md#fpga-implementation-cost) |
+| Colour and fork detection | Integer hue-sector and chroma tests classify RGB565 pixels. Per-row thresholds isolate bright tape runs, and a bounded search traces two arms to a common trunk. [Colour classifier](board/rtl/marker_pixels.sv) · [Fork detector](board/rtl/fork_path45.sv) |
+| Steering and recovery | A signed steering correction sets the difference between left and right wheel commands. A separate state machine retains the selected branch through a turn and checks consecutive outgoing-line observations before recovery. [Tracking controller](rtl/top/robot_core.sv) · [Mission state machine](board/rtl/explorer.sv) |
+| Camera, display and diagnostics | A request/acknowledge handshake transfers coherent frame features into the 50 MHz control domain. Two grayscale RAM banks allow capture and VGA scanout on independent clocks. JTAG snapshots expose the pixels used by the detector for host-side replay. [Clock crossing](rtl/reuse/cdc_mailbox.sv) · [Frame buffer](rtl/vision/video_framebuffer.sv) · [Capture adapter](board/rtl/frame_snap_qvga.sv) |
+| Chassis interface | The transmitter serializes signed wheel commands into JSON. A passive counter measures the time from a decoded stop event to completion of the zero-speed packet. [UART transport](board/rtl/chassis_json_tx.sv) · [Latency meter](board/rtl/stop_latency_meter.sv) |
 
 ## Architecture
 
@@ -29,7 +29,7 @@ The detailed system block diagram identifies clock domains, mailbox widths and s
 
 **Corners and junctions.** A distant angled segment can be the first sign of a corner. The corner state machine continues following the incoming line until near-row evidence authorizes the turn. During the pivot it commands opposing wheel speeds and watches for line reacquisition. Separate vision modules track branch arms and colour markers for junction decisions. [Corner controller](rtl/top/robot_core.sv) · [Branch tracker](board/rtl/branch_arm_tracker.sv) · [Mission vision](board/rtl/mission_vision.sv)
 
-**Image motion.** A local block matcher compares a reference patch with candidate positions in the next frame, summing absolute pixel differences at each displacement. The lowest-cost candidate gives an image-plane shift. Match quality and frame continuity gate which estimates are accumulated. [Block matcher](rtl/vision/image_translation_sad.sv) · [Motion result logic](rtl/vision/motion_result.sv)
+**Image motion.** The board compares a 16 × 16 reference patch with a ±11-pixel search radius in the next frame. Across both axes this gives 529 candidate offsets and 135,424 absolute pixel differences per full search. The RTL reads reference and search windows from on-chip RAM and accumulates the sum of absolute differences (SAD) sequentially. The lowest-cost candidate gives an image-plane shift. Match quality and frame continuity gate which estimates are accumulated. [Block matcher](rtl/vision/image_translation_sad.sv) · [Motion result logic](rtl/vision/motion_result.sv)
 
 ## Firmware 46 · Emergency-stop instrumentation
 
