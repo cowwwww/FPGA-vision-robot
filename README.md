@@ -7,18 +7,25 @@ Follow one camera frame across the clock boundary and one stop command onto the 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    Camera[OV7670 camera] --> Capture[QVGA capture]
-    Capture --> Vision[Line and marker detection]
-    Capture --> VGA[VGA display]
-    Capture --> Motion[Image-shift estimation]
-    Vision --> Navigation[Steering and branch selection]
-    Navigation --> Control[Wheel-speed control]
-    Stop[Pushbutton or decoded IR] --> Control
-    Control --> UART[UART chassis commands]
-    Stop --> Meter[Stop latency meter]
-    UART -->|Zero-speed packet completed| Meter
-    Meter --> Display[Seven-segment display and JTAG]
+flowchart TD
+    Camera[OV7670 RGB565] --> Q[QVGA capture on camera clock]
+    Q --> Line[Line features]
+    Q --> Mission[Card and fork geometry]
+    Q --> Motion[Image motion]
+    Q --> Buffer[Dual-clock framebuffer]
+    Buffer --> VGA[VGA at 25 MHz]
+    Line -->|Line mailbox| Core[Line follower and corner controller at 50 MHz]
+    Mission -->|Mission mailbox| Game[Card-guided FSM at 50 MHz]
+    Motion -->|Motion mailbox| Debug[JTAG diagnostics]
+    Core -->|Baseline wheel pair| Game
+    Core --> Select[Command selection and safety inhibit]
+    Game --> Select
+    Stop[Button or decoded IR stop] --> Select
+    Select --> TX[UART JSON transmitter]
+    TX --> Nano[Arduino Nano relay]
+    Nano --> Chassis[Robot chassis]
+    TX -->|Zero packet complete| Meter[Stop latency meter]
+    Stop --> Meter
 ```
 
 ## Vision algorithms and motion control
@@ -39,9 +46,21 @@ The [latency meter](board/rtl/stop_latency_meter.sv) counts 50 MHz cycles from a
 | --- | --- |
 | ModelSim | Three targeted testbenches passed. The transport bench independently decoded the UART waveform across 12 simulated trials and measured 1.823–3.734 ms. |
 | Quartus Prime Lite 18.1 | Compilation succeeded. Minimum reported timing slack was +0.082 ns across 96 checks, with 22,916 of 32,070 ALMs used (71%). |
-| Physical board | The release record reports successful programming and zero physical stop-latency trials. |
+| Physical board | The project report records 1.824 ms in each of five IR1 stop-command trials. Physical KEY1 latency was not measured. |
 
 The latency metric covers FPGA processing and UART transmission. IR transmission and decoding before the event, and mechanical braking after the command, are outside its scope. See the [release record](validation_final/release_result.json), [validation excerpts](docs/validation/) and [board test procedure in Chinese](STOP_TEST_ZH.txt).
+
+## Track performance
+
+The team recorded these trials in Table 1 of its final project report.
+
+| Task | Physical result |
+| --- | --- |
+| 90° corner | Heading error measured 10 cm after the turn was 14°, 12° and 15°. All three runs met the 15° threshold. |
+| Two signed forks | Card-guided mode selected both correct exits in at least five runs. The SW0 bypass comparison scored 0/2. |
+| Green-card stop | Travel from recognition to rest was 20, 25 and 17 mm across three runs. |
+
+The [mission state diagram](docs/firmware-46-design.md#card-guided-mission-state-machine) shows when the robot commits to a branch and how it resumes line following.
 
 ## Build and verify
 

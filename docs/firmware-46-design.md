@@ -8,6 +8,29 @@ The input adapter registers the camera data and sync pins on the rising pixel-cl
 
 The line detector produces a frame-level record containing row centres, left and right edges, pixel counts, clipping flags, validity flags and a frame ID. A steering correction needs the centre and its validity to describe the same observation. The camera domain therefore holds the entire payload stable and toggles a request bit. The control domain synchronizes the request through two registers, captures the payload and returns an acknowledgement. The source accepts another record once that acknowledgement crosses back. If a new record arrives while the mailbox is busy, a latched overrun propagates to the control domain and inhibits motor output. [Mailbox handshake](../rtl/reuse/cdc_mailbox.sv) · [Feature packing and motor inhibit](../rtl/top/robot_core.sv)
 
+## Card-guided mission state machine
+
+The line follower continuously supplies a baseline wheel pair. With SW8 enabled and SW0 off, the board selects the mission controller, which uses that baseline during ordinary following and takes control of steering at a selected fork. The final transport inhibit applies to either command source. [Board integration](../board/rtl/robot_board.sv)
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> FOLLOW : fresh usable guidance
+    FOLLOW --> APPROACH : cue and matching connected branch
+    APPROACH --> TURN : selected branch observed
+    APPROACH --> FOLLOW : settled outgoing-line handoff
+    TURN --> FOLLOW : settled handoff or qualified line reacquisition
+    APPROACH --> RECOVER : guidance gap or deadline
+    TURN --> RECOVER : guidance gap or deadline
+    RECOVER --> FOLLOW : five consecutive qualifying frames
+    state GOAL
+    state FAIL
+```
+
+Two global transitions sit above the tracking states. A green stop marker enters **GOAL**. A mission fault in an active state enters **FAIL**. Reset returns the controller to **IDLE**. The RTL calls the goal input `red` for historical reasons. The board connects it to the qualified stop-marker signal.
+
+During a guided turn, arc, pivot and brake phases let the robot settle before handing steering back. If guidance is absent for 1.4 s or the manoeuvre reaches its 8 s deadline, **RECOVER** retains the branch choice and waits for five consecutive qualifying outgoing-line frames. This prevents a single glimpse of the incoming stem from cancelling a committed turn. [Mission RTL](../board/rtl/explorer.sv) · [Deadline handoff test](../board/tb/test_final_deadline_handoff.sv)
+
 ## How a stop is timed at the serial interface
 
 A stop request can arrive while the UART is already sending a wheel command. Measuring only the cycle when the controller sets its wheel commands to zero would omit the remaining transmission time. The instrument instead timestamps the synchronized button or decoded IR event and waits for the transmitter to report completion of a zero-speed packet. At 50 MHz each tick represents 20 ns. [Latency meter](../board/rtl/stop_latency_meter.sv) · [Chassis transmitter](../board/rtl/chassis_json_tx.sv)
@@ -20,7 +43,7 @@ The transport testbench independently decodes the TX waveform at 434 clocks per 
 | Early in the next packet, after one character time | 4 | 186,684 | 3.733680 ms |
 | Later in that packet, after sixteen character times | 4 | 121,584 | 2.431680 ms |
 
-Each placement was exercised twice per input source. The longest observed delay occurred early in an in-flight packet, when most of its transmission remained. These deterministic cases characterize sensitivity to packet phase. The release record contains zero physical latency trials, so wheel braking distance and end-to-end mechanical stopping time remain unmeasured. [Trial log](validation/test_stop_latency_transport.txt) · [Release record](../validation_final/release_result.json)
+Each placement was exercised twice per input source. The longest observed delay occurred early in an in-flight packet, when most of its transmission remained. These deterministic cases characterize sensitivity to packet phase. The archived build record contains zero physical trials. The final project report (Table 1, T4) separately records five physical IR1 trials at 1.824 ms each, measured from the decoded stop event through zero-command transmission. KEY1 hardware latency and mechanical braking time were not measured in T4. [Trial log](validation/test_stop_latency_transport.txt) · [Release record](../validation_final/release_result.json)
 
 ## FPGA implementation cost
 
