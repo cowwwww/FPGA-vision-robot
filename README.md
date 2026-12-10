@@ -4,11 +4,16 @@ A mobile robot reads colour cues and follows white tape through a branching cour
 
 On the physical course, the robot selected **both correct exits in at least five card-guided runs**. With card guidance bypassed it selected **0 of 2**. Across three green-card trials it came to rest within **17–25 mm** of recognition. Group 13 developed and tested the system for MTRX3700 at the University of Sydney. [Track measurements](#track-performance) · [Team contributions](OWNERS.md)
 
-| Engineering question | Implementation |
+## Engineering highlights
+
+| Area | Design and evidence |
 | --- | --- |
-| How does the robot distinguish a fork from unrelated bright tape? | Row-adaptive segmentation, connected-run tracing and frame-local branch geometry. [Perception design](docs/firmware-46-design.md#recognising-cards-and-connected-forks) |
-| When does it commit to a turn and resume ordinary steering? | Differential wheel control, branch selection and a state machine with explicit recovery conditions. [Navigation design](docs/firmware-46-design.md#card-guided-mission-state-machine) |
-| How were the algorithms and timing checked? | Recorded-image replay against a Python reference, SystemVerilog and C++ testbenches, fault injection, post-fit timing analysis and physical track trials. [Verification](docs/firmware-46-design.md#verification-from-pixels-to-wheel-commands) |
+| Computer vision and perception | Row-adaptive segmentation traces connected branches. A separate block matcher estimates image displacement and rejects ambiguous patches. [Perception and recorded-image replay](docs/firmware-46-design.md#recognising-cards-and-connected-forks) |
+| Robotics and controls | Differential steering handles ordinary tracking. A mission state machine commits to a fork, supervises the turn and reacquires the outgoing line. [Navigation design](docs/firmware-46-design.md#card-guided-mission-state-machine) |
+| Digital design and FPGA architecture | Camera, control and display run in separate clock domains. Toggle handshakes transfer coherent feature records, while banked on-chip RAM buffers entire frames. [Clock crossings](docs/firmware-46-design.md#how-one-camera-frame-becomes-a-steering-input) |
+| Embedded systems and hardware bring-up | JTAG snapshots expose the exact grayscale samples used by the detector. The chassis UART and an independent latency counter make the effect of a stop command observable on the board. [Capture and display](docs/firmware-46-design.md#frame-capture-and-display) |
+| Design verification | C++ and SystemVerilog benches, Python reference models, recorded-frame replay and deliberate fault injection exercise the path from pixel input to serial output. [Verification evidence](docs/firmware-46-design.md#verification-from-pixels-to-wheel-commands) |
+| Hardware performance analysis | Cycle counts explain UART latency. Post-fit resource usage and setup and hold slack show how the integrated design fits on Cyclone V. [FPGA implementation cost](docs/firmware-46-design.md#fpga-implementation-cost) |
 
 ## Architecture
 

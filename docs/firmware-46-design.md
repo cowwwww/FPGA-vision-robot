@@ -12,6 +12,12 @@ The input adapter registers the camera data and sync pins on the rising pixel-cl
 
 The line detector produces a frame-level record containing row centres, left and right edges, pixel counts, clipping flags, validity flags and a frame ID. A steering correction needs the centre and its validity to describe the same observation. The camera domain therefore holds the entire payload stable and toggles a request bit. The control domain synchronizes the request through two registers, captures the payload and returns an acknowledgement. The source accepts another record once that acknowledgement crosses back. If a new record arrives while the mailbox is busy, a latched overrun propagates to the control domain and inhibits motor output. [Mailbox handshake](../rtl/reuse/cdc_mailbox.sv) · [Feature packing and motor inhibit](../rtl/top/robot_core.sv)
 
+## Frame capture and display
+
+The grayscale frame buffer holds two 320 × 240 banks in FPGA block RAM, requiring 1,228,800 data bits. Capture writes one bank while VGA reads the other. The display switches banks during vertical blanking, so one scanout uses a single camera frame. If a completed bank is still waiting for display, the buffer drops an incoming frame as a unit. The camera continues streaming to the vision logic. [Dual-clock frame buffer](../rtl/vision/video_framebuffer.sv)
+
+For board debugging, the JTAG snapshot path captures the same odd-row, odd-column samples that feed line detection. It packs two grayscale pixels per 16-bit word, with the left pixel in the high byte. Preserving the course frame-grabber layout lets the host reuse its existing readout tools and compare detector features against the actual input image. [Snapshot adapter](../board/rtl/frame_snap_qvga.sv) · [Host reference model](../tools/framegrab_golden.py)
+
 ## Recognising cards and connected forks
 
 The board feeds RGB565 pixels to a pipelined colour classifier. It compares five-bit channel values, finds their maximum and minimum, and uses their difference as chroma. Integer cross-products implement HSV hue-sector and saturation tests without a division per pixel. Brightness and chroma gates suppress weak colour evidence before the mission logic acts on a cue. [Pixel classifier](../board/rtl/marker_pixels.sv) · [Board configuration](../board/rtl/robot_board.sv)
