@@ -1,8 +1,14 @@
 # FPGA Vision and Control for a Mobile Robot
 
-A real-time SystemVerilog design for a camera-guided robot on the Terasic DE1-SoC (Intel Cyclone V). The FPGA processes a 320 × 240 grayscale stream, tracks a line and selects branches, then sends wheel-speed commands over UART. Developed by Group 13 for the MTRX3700 major project at the University of Sydney.
+A mobile robot reads colour cues and follows white tape through a branching course. Blue selects the left exit, red selects the right exit and green requests a stop. An OV7670 camera feeds a streaming SystemVerilog pipeline on a Terasic DE1-SoC (Intel Cyclone V). The FPGA detects the tape, verifies that a fork connects to the current path and generates differential wheel commands. An Arduino Nano relays those commands to the chassis.
 
-Follow one camera frame across the clock boundary and one stop command onto the serial wire in the [firmware design case study](docs/firmware-46-design.md). It includes the three UART timing cases and the FPGA resource budget.
+On the physical course, the robot selected **both correct exits in at least five card-guided runs**. With card guidance bypassed it selected **0 of 2**. Across three green-card trials it came to rest within **17–25 mm** of recognition. Group 13 developed and tested the system for MTRX3700 at the University of Sydney. [Track measurements](#track-performance) · [Team contributions](OWNERS.md)
+
+| Engineering question | Implementation |
+| --- | --- |
+| How does the robot distinguish a fork from unrelated bright tape? | Row-adaptive segmentation, connected-run tracing and frame-local branch geometry. [Perception design](docs/firmware-46-design.md#recognising-cards-and-connected-forks) |
+| When does it commit to a turn and resume ordinary steering? | Differential wheel control, branch selection and a state machine with explicit recovery conditions. [Navigation design](docs/firmware-46-design.md#card-guided-mission-state-machine) |
+| How were the algorithms and timing checked? | Recorded-image replay against a Python reference, SystemVerilog and C++ testbenches, fault injection, post-fit timing analysis and physical track trials. [Verification](docs/firmware-46-design.md#verification-from-pixels-to-wheel-commands) |
 
 ## Architecture
 
