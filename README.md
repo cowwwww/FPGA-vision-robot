@@ -6,29 +6,9 @@ Follow one camera frame across the clock boundary and one stop command onto the 
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    Camera[OV7670 RGB565] --> Q[QVGA capture on camera clock]
-    Q --> Line[Line features]
-    Q --> Mission[Card and fork geometry]
-    Q --> Motion[Image motion]
-    Q --> Buffer[Dual-clock framebuffer]
-    Buffer --> VGA[VGA at 25 MHz]
-    Line -->|Line mailbox| Core[Line follower and corner controller at 50 MHz]
-    Mission -->|Mission mailbox| Game[Card-guided FSM at 50 MHz]
-    Motion -->|Motion mailbox| Debug[JTAG diagnostics]
-    Core -->|Baseline wheel pair| Game
-    Core --> Select[Command selection and safety inhibit]
-    Game --> Select
-    Stop[Button or decoded IR stop] --> Select
-    Select --> TX[UART JSON transmitter]
-    TX --> Nano[Arduino Nano relay]
-    Nano --> Chassis[Robot chassis]
-    TX -->|Zero packet complete| Meter[Stop latency meter]
-    Stop --> Meter
-```
+[![Robot overview showing the camera, FPGA and chassis command path](docs/figures/robot-overview.png)](docs/figures/robot-overview.pdf)
 
-The detailed system block diagram identifies clock domains, mailbox widths and signal names. [Open Figure 2 from the team report at full resolution](docs/figures/system-block-diagram.png).
+The detailed system block diagram identifies clock domains, mailbox widths and signal names. [Open Figure 2 from the team report at full resolution](docs/figures/system-block-diagram.pdf).
 
 ## Vision algorithms and motion control
 

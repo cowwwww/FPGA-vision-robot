@@ -2,7 +2,7 @@
 
 Firmware 46 connects two time scales on the DE1-SoC. The OV7670 delivers bytes on its pixel clock, while the robot controller makes decisions on a 50 MHz clock. Two implementation details determine what the robot can infer from a frame and what the team can measure at the chassis interface.
 
-[![Figure 2 from the team report showing board subsystems and clock crossings](figures/system-block-diagram.png)](figures/system-block-diagram.png)
+[![Figure 2 from the team report showing board subsystems and clock crossings](figures/system-block-diagram.png)](figures/system-block-diagram.pdf)
 
 *Figure 2 from the team report. Open the image to inspect individual signal names and bus widths.*
 
@@ -12,11 +12,15 @@ The input adapter registers the camera data and sync pins on the rising pixel-cl
 
 The line detector produces a frame-level record containing row centres, left and right edges, pixel counts, clipping flags, validity flags and a frame ID. A steering correction needs the centre and its validity to describe the same observation. The camera domain therefore holds the entire payload stable and toggles a request bit. The control domain synchronizes the request through two registers, captures the payload and returns an acknowledgement. The source accepts another record once that acknowledgement crosses back. If a new record arrives while the mailbox is busy, a latched overrun propagates to the control domain and inhibits motor output. [Mailbox handshake](../rtl/reuse/cdc_mailbox.sv) · [Feature packing and motor inhibit](../rtl/top/robot_core.sv)
 
+![Recorded QVGA frames showing a connected fork and straight tape](figures/fork-and-straight.png)
+
+*Figure 4 from the team report. These recorded scenes were used for camera-motion replay and confidence testing.*
+
 ## Card-guided mission state machine
 
 The line follower continuously supplies a baseline wheel pair. With SW8 enabled and SW0 off, the board selects the mission controller, which uses that baseline during ordinary following and takes control of steering at a selected fork. The final transport inhibit applies to either command source. [Board integration](../board/rtl/robot_board.sv)
 
-[![Figure 3 showing ordinary line-following and card-guided navigation state machines](figures/navigation-fsms.png)](figures/navigation-fsms.png)
+[![Figure 3 showing ordinary line-following and card-guided navigation state machines](figures/navigation-fsms.png)](figures/navigation-fsms.pdf)
 
 *Figure 3 from the team report. The upper panel covers ordinary line following and safety. The lower panel shows card-guided branch selection and recovery.*
 
