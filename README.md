@@ -2,7 +2,7 @@
 
 A camera-guided mobile robot follows white tape and uses coloured cards to navigate junctions. Blue requests a left turn, red requests a right turn and green requests a stop. An OV7670 camera streams pixels to SystemVerilog logic on a Terasic DE1-SoC (Intel Cyclone V). The FPGA finds the tape, selects the branch and computes wheel speeds. An Arduino Nano relays the commands to the chassis.
 
-Group 13 built and tested the robot for MTRX3700 at the University of Sydney. On the physical course it took **both requested exits in at least five runs**. Across three green-card trials it travelled **17–25 mm from recognition to rest**. A separate board test measured **1.824 ms** from a decoded infrared stop event to completion of the zero-speed UART packet in each of five trials. [Track measurements](#track-performance) · [Stop-command measurements](#stop-command-latency) · [Team contributions](OWNERS.md)
+Qianhui (Helen) Cao led Group 13 and carried out most of the implementation for this University of Sydney MTRX3700 project. On the physical course it took **both requested exits in at least five runs**. Across three green-card trials it travelled **17–25 mm from recognition to rest**. A separate board test measured **1.824 ms** from a decoded infrared stop event to completion of the zero-speed UART packet in each of five trials. [Track measurements](#track-performance) · [Stop-command measurements](#stop-command-latency) · [Team contributions](OWNERS.md)
 
 [![Robot overview showing the camera, FPGA and chassis command path](docs/figures/robot-overview.png)](docs/figures/robot-overview.pdf)
 
