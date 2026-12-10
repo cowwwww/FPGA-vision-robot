@@ -1,12 +1,16 @@
 # FPGA Vision and Control for a Mobile Robot
 
-A mobile robot reads colour cues and follows white tape through a branching course. Blue selects the left exit, red selects the right exit and green requests a stop. An OV7670 camera feeds a streaming SystemVerilog pipeline on a Terasic DE1-SoC (Intel Cyclone V). The FPGA detects the tape, verifies that a fork connects to the current path and generates differential wheel commands. An Arduino Nano relays those commands to the chassis.
+A camera-guided mobile robot follows white tape and uses coloured cards to navigate junctions. Blue requests a left turn, red requests a right turn and green requests a stop. An OV7670 camera streams pixels to SystemVerilog logic on a Terasic DE1-SoC (Intel Cyclone V). The FPGA finds the tape, selects the branch and computes wheel speeds. An Arduino Nano relays the commands to the chassis.
 
-On the physical course, the robot selected **both correct exits in at least five card-guided runs**. With card guidance bypassed it selected **0 of 2**. Across three green-card trials it came to rest within **17–25 mm** of recognition. Group 13 developed and tested the system for MTRX3700 at the University of Sydney. [Track measurements](#track-performance) · [Team contributions](OWNERS.md)
+Group 13 built and tested the robot for MTRX3700 at the University of Sydney. On the physical course it took **both requested exits in at least five runs**. Across three green-card trials it travelled **17–25 mm from recognition to rest**. A separate board test measured **1.824 ms** from a decoded infrared stop event to completion of the zero-speed UART packet in each of five trials. [Track measurements](#track-performance) · [Stop-command measurements](#stop-command-latency) · [Team contributions](OWNERS.md)
+
+[![Robot overview showing the camera, FPGA and chassis command path](docs/figures/robot-overview.png)](docs/figures/robot-overview.pdf)
+
+The detailed system block diagram identifies clock domains, mailbox widths and signal names. [Open Figure 2 from the team report at full resolution](docs/figures/system-block-diagram.pdf).
 
 ## Engineering highlights
 
-The FPGA processes the live camera stream along three paths. The line follower uses three scanlines to steer. The mission controller examines 28 rows to verify that a requested branch joins the current path. A third path estimates local image motion for diagnostics. Each produces a different result from the same camera input. [Board integration](board/rtl/robot_board.sv)
+The FPGA processes the live camera stream along three paths. The line follower uses three scanlines to steer. The mission controller examines 28 rows to verify that a requested branch joins the current path. A third path estimates local image motion for diagnostics. [Board integration](board/rtl/robot_board.sv)
 
 | Subsystem | What runs on the board |
 | --- | --- |
@@ -14,12 +18,6 @@ The FPGA processes the live camera stream along three paths. The line follower u
 | Steering and recovery | A signed steering correction sets the difference between left and right wheel commands. A separate state machine retains the selected branch through a turn and checks consecutive outgoing-line observations before recovery. [Tracking controller](rtl/top/robot_core.sv) · [Mission state machine](board/rtl/explorer.sv) |
 | Camera, display and diagnostics | A request/acknowledge handshake transfers coherent frame features into the 50 MHz control domain. Two grayscale RAM banks allow capture and VGA scanout on independent clocks. JTAG snapshots expose the pixels used by the detector for host-side replay. [Clock crossing](rtl/reuse/cdc_mailbox.sv) · [Frame buffer](rtl/vision/video_framebuffer.sv) · [Capture adapter](board/rtl/frame_snap_qvga.sv) |
 | Chassis interface | The transmitter serializes signed wheel commands into JSON. A passive counter measures the time from a decoded stop event to completion of the zero-speed packet. [UART transport](board/rtl/chassis_json_tx.sv) · [Latency meter](board/rtl/stop_latency_meter.sv) |
-
-## Architecture
-
-[![Robot overview showing the camera, FPGA and chassis command path](docs/figures/robot-overview.png)](docs/figures/robot-overview.pdf)
-
-The detailed system block diagram identifies clock domains, mailbox widths and signal names. [Open Figure 2 from the team report at full resolution](docs/figures/system-block-diagram.pdf).
 
 ## Vision algorithms and motion control
 
@@ -31,7 +29,7 @@ The detailed system block diagram identifies clock domains, mailbox widths and s
 
 **Image motion.** The board compares a 16 × 16 reference patch with a ±11-pixel search radius in the next frame. Across both axes this gives 529 candidate offsets and 135,424 absolute pixel differences per full search. The RTL reads reference and search windows from on-chip RAM and accumulates the sum of absolute differences (SAD) sequentially. The lowest-cost candidate gives an image-plane shift. Match quality and frame continuity gate which estimates are accumulated. [Block matcher](rtl/vision/image_translation_sad.sv) · [Motion result logic](rtl/vision/motion_result.sv)
 
-## Firmware 46 · Emergency-stop instrumentation
+## Stop-command latency
 
 The [latency meter](board/rtl/stop_latency_meter.sv) counts 50 MHz cycles from a synchronized KEY1 press or decoded IR1 event to completion of a zero-speed UART packet. The seven-segment display shows the latest latency, the maximum and the number of valid trials. A trial requires a fresh stop event while control is enabled and the latest completed command is nonzero.
 
