@@ -2,6 +2,10 @@
 
 Firmware 46 connects two time scales on the DE1-SoC. The OV7670 delivers bytes on its pixel clock, while the robot controller makes decisions on a 50 MHz clock. Two implementation details determine what the robot can infer from a frame and what the team can measure at the chassis interface.
 
+[![Figure 2 from the team report showing board subsystems and clock crossings](figures/system-block-diagram.png)](figures/system-block-diagram.png)
+
+*Figure 2 from the team report. Open the image to inspect individual signal names and bus widths.*
+
 ## How one camera frame becomes a steering input
 
 The input adapter registers the camera data and sync pins on the rising pixel-clock edge. It assembles each pair of bytes into a 640 × 480 RGB565 pixel stream and retains pixels whose horizontal and vertical coordinates are both odd. Shifting those coordinates right by one maps the retained pixels onto a 320 × 240 grid. A complete frame therefore supplies 76,800 pixel samples to downstream logic. The capture path exposes grayscale for line geometry and RGB565 for colour processing. This sampling rule reduces downstream pixel traffic fourfold while retaining the original camera interface. [Camera adapter](../board/rtl/camera_to_qvga.sv)
@@ -12,20 +16,9 @@ The line detector produces a frame-level record containing row centres, left and
 
 The line follower continuously supplies a baseline wheel pair. With SW8 enabled and SW0 off, the board selects the mission controller, which uses that baseline during ordinary following and takes control of steering at a selected fork. The final transport inhibit applies to either command source. [Board integration](../board/rtl/robot_board.sv)
 
-```mermaid
-stateDiagram-v2
-    [*] --> IDLE
-    IDLE --> FOLLOW : fresh usable guidance
-    FOLLOW --> APPROACH : cue and matching connected branch
-    APPROACH --> TURN : selected branch observed
-    APPROACH --> FOLLOW : settled outgoing-line handoff
-    TURN --> FOLLOW : settled handoff or qualified line reacquisition
-    APPROACH --> RECOVER : guidance gap or deadline
-    TURN --> RECOVER : guidance gap or deadline
-    RECOVER --> FOLLOW : five consecutive qualifying frames
-    state GOAL
-    state FAIL
-```
+[![Figure 3 showing ordinary line-following and card-guided navigation state machines](figures/navigation-fsms.png)](figures/navigation-fsms.png)
+
+*Figure 3 from the team report. The upper panel covers ordinary line following and safety. The lower panel shows card-guided branch selection and recovery.*
 
 Two global transitions sit above the tracking states. A green stop marker enters **GOAL**. A mission fault in an active state enters **FAIL**. Reset returns the controller to **IDLE**. The RTL calls the goal input `red` for historical reasons. The board connects it to the qualified stop-marker signal.
 

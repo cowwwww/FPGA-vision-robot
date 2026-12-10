@@ -28,6 +28,8 @@ flowchart TD
     Stop --> Meter
 ```
 
+The detailed system block diagram identifies clock domains, mailbox widths and signal names. [Open Figure 2 from the team report at full resolution](docs/figures/system-block-diagram.png).
+
 ## Vision algorithms and motion control
 
 **Line geometry.** The streaming detector locates the dominant line segment on three horizontal scanlines and reports its centre and validity on each. Their relative positions distinguish a lateral offset from a change in heading. The curve-fitting module also provides a quadratic lookahead estimate: for equally spaced near, middle and far rows, the interpolated target is `(-near + 6 × middle + 3 × far) / 8`, clamped to the image width. [Line detector](rtl/vision/line_detector.sv) · [Curve fit](rtl/vision/curve_fit.sv)
